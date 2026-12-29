@@ -80,3 +80,5 @@ select = ["E", "F", "I", "B", "UP", "W"]
 [tool.ruff.lint.per-file-ignores]
 # Databricks notebook: markdown tables in "# MAGIC" cells are naturally long.
 "databricks/wikipulse_delta_lakehouse.py" = ["E501"]
+# Fixture strings that mirror real MediaWiki diff HTML.
+"tests/unit/test_changes_diff.py" = ["E501"]

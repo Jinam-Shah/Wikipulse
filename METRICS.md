@@ -253,6 +253,27 @@ Label parity, Spark vs `wikipulse.ml.labels` on the same 123,117 edits: first ve
 |---|---|
 | Notebook on real enwiki data | not measured yet: run it per docs/DATABRICKS.md and record the printed lines here |
 
+## Phase 8 - Edit War Detector and What Changed
+
+Env: cloud dev container (new one; 2026-12-29). Input: **real enwiki article edits**
+replayed from EventStreams, 2026-12-27 09:00 to 2026-12-28 01:47 UTC: **73,828 edits,
+2,222 flagged as reverts** (`python -m wikipulse.producer --since 2026-12-27T09:00:00Z` +
+processor).
+
+| Metric | Value | Command |
+|---|---|---|
+| Pages with reverts scanned (last 48 h of stream) | 1,819 | `python -m wikipulse.wars` |
+| Edit-war episodes found | **36** (all active at the stream head), median score 66.1 | same, then `select ... from edit_wars` |
+| Average size of a war | 5.4 reverts, 3.6 editors involved; largest 21 reverts | `select avg(...) from edit_wars` |
+| Detection run time | 8.7 s for the whole scan | `time python -m wikipulse.wars` |
+| Top scores after the saturating-scale fix | 99.5, 95.0, 94.7, 93.1, 84.6, 78.6 (before the fix, 5 of 21 tied at 100) | `python -m wikipulse.wars --top 6` |
+| What Changed, busy real page (24 edits, 6 editors, 12 h) | summary + 6 key changes in 10.5 s, of which ~9 s was waiting on an Action API 429 (shared IP) | `python -m wikipulse.changes "Political views of J. K. Rowling" --hours 12` |
+| What Changed, same range again | served from cache in 0.7 s, no API call | same command |
+| What Changed on an edit-war page | correctly reports "left the page exactly as it was ... 5 of the 8 edits were reverts" (net diff empty) | `python -m wikipulse.changes "Königsberg Castle" --hours 12` |
+
+The cloud container's shared IP hit Action API 429s regularly; the client waited out every
+one (Retry-After), and no request failed.
+
 ## Tests
 
 | Suite | Count | Date | Command |
@@ -273,4 +294,6 @@ Label parity, Spark vs `wikipulse.ml.labels` on the same 123,117 edits: first ve
 | pytest integration (Phase 6) | 24 passed | 2026-11-10 | `docker compose run --rm dev pytest -m integration` (cloud-dev) |
 | pytest unit (Phase 7) | 130 passed | 2026-11-10 | `pytest` (cloud-dev) |
 | pytest spark (Phase 7) | 1 passed | 2026-11-10 | `pytest -m spark` (cloud-dev) |
+| pytest unit (Phase 8) | 145 passed, 1 skipped | 2026-12-29 | `pytest` (cloud-dev) |
+| pytest integration (Phase 8) | 27 passed | 2026-12-29 | `pytest -m integration` (cloud-dev) |
 | Playwright | not measured | | |

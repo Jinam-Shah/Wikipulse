@@ -551,3 +551,49 @@ Newest at the bottom. Format: `D-<number> (<date>, Phase <n>)`.
 - Hours exported before Phase 7 have null parent hashes, so labels for them rely on earlier
   revisions seen in the data (D-034). Re-export them (`lake run --start ...`) while they're
   still in Postgres to fill the column.
+
+## D-040 (2026-12-29, Phase 8) - Edit war = back-and-forth reverts, scored on a saturating scale
+
+- **Revert events** come from exact content-hash reverts (`labels.find_reverts`, the same
+  logic as the model's labels), which say exactly whose edits were undone. Reverts flagged only
+  by their summary ("rv", "undid") are attributed to the author of the previous revision.
+  Self-reverts are ignored. A suppressed username can't be attributed, so it's skipped.
+- **Episodes:** a page's revert events split wherever there's a gap of more than 24 h.
+  **Edit war** = an episode with >= 3 revert events **and** at least one pair of editors who
+  reverted *each other*. That second rule separates a dispute from patrollers cleaning up
+  one-off vandalism (unit-tested both ways).
+- **Signals stored** (spec D6): revert count, editors involved, reverting editors,
+  back-and-forth pairs, most reverts by one editor in any 24 h (Wikipedia's three-revert
+  rule is about more than 3), and reverted bytes.
+- **Score:** raw = 8 x reverts + 20 x mutual pairs + 4 x (editors - 2) + 15 if anyone made
+  more than 3 reverts in 24 h + 3 x log10(1 + reverted bytes); shown as 100 x (1 - e^(-raw/60)).
+  A first version capped raw at 100, and on real data 5 of 21 wars tied at exactly 100; the
+  saturating scale keeps them ranked (78.6 to 99.5 for the top six).
+- **Runs** inside the radar loop every 5 minutes (no extra container), in event time
+  (stream head = newest edit), upserting on (wiki, page, episode start): idempotent and
+  replay-safe. A war ends 24 h after its last revert.
+- **Wording rule (spec Part J):** the UI shows usernames only as Wikipedia shows them, and
+  describes what happened on the page ("A reverted B 4 times"), never what a person is.
+- **Bug found while testing:** rows that pass through pandas carry `NaN` for missing values,
+  and `NaN` is truthy in Python, so an empty `revert_kind` looked like a summary revert (an
+  ordinary edit was counted as "reverting" the previous author). Fixed with explicit string
+  checks plus a regression test.
+
+## D-041 (2026-12-29, Phase 8) - What Changed: one net diff, rule-based summary, cached
+
+- For a page and a period, the range is [parent of the first edit, last edit], so **one**
+  `action=compare` call covers every edit in the window, which keeps API use minimal
+  (requests go through `WikimediaClient`: User-Agent, <= 60/min, Retry-After honoured).
+- The diff (MediaWiki table format, checked against a real response on 2026-12-29) is
+  parsed with the standard library: added / removed / changed lines, then wiki markup is
+  stripped and changed lines are compared sentence by sentence to find what was reworded.
+- The summary is **rule-based** for now ("24 edits by 6 editors in the last 12 hours added
+  about 546 words, and removed about 524 words and 2 references in the 'Harry Potter' ...
+  sections"), with the key changed sentences and links to the full diff, the history, and
+  each edit. Phase 9 adds an AI-written summary on top of the same material.
+- **Honest edge cases:** when the net diff is empty (an edit war that ended where it
+  started), it says the edits cancelled each other out and how many were reverts, rather than
+  "formatting changes" (found on a real edit-war page). Markup-only changes say exactly that.
+- Cached in `change_summaries` by (wiki, from_revision, to_revision): built on demand, then
+  served instantly until a newer edit changes the range. Attribution (CC BY-SA 4.0) is
+  stored with every summary.

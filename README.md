@@ -4,14 +4,12 @@
 spots breaking news from sudden edit spikes, explains in plain English what changed and why,
 detects edit wars and likely vandalism, and alerts users when a topic they follow starts moving.
 
-> **Status:** Phase 6 - every edit gets a **Vandalism Risk Score** (LightGBM, evaluated on
-> newer data than it was trained on and compared with Wikimedia's own Lift Wing model:
-> [results](#vandalism-risk-score-phase-6)). Phase 5's **Breaking News Radar** flags pages whose edit activity
-> suddenly spikes among several editors, confirms them against Wikipedia page views, and
-> has a measured lead time against real news events ([docs/LEAD_TIME.md](docs/LEAD_TIME.md)).
-> Underneath: Kafka -> Postgres 5-minute windows -> hourly Airflow lakehouse (Iceberg + dbt)
-> with data-quality checks.
-> Features arrive phase by phase - see [the build plan](#build-plan).
+> **Status:** Phases 0-8 done. Live Wikipedia edits stream through Kafka into Postgres;
+> the **Breaking News Radar** flags spikes (with a measured lead time on real news), every
+> edit gets a **Vandalism Risk Score** (compared with Wikimedia's Lift Wing), the
+> **Edit War Detector** finds back-and-forth reverts, and **What Changed** summarizes a page's
+> recent edits from the real diff. Underneath: an hourly Airflow lakehouse (Iceberg + dbt) and
+> a Delta Lake notebook for Databricks.
 
 ## Architecture
 
@@ -232,6 +230,28 @@ High-risk edits right now:
 docker exec -it wikipulse-postgres psql -U wikipulse -c "select e.ts, e.page_title, round(e.risk_score::numeric,2) risk, e.comment from edits e, model_runs m where m.is_current and e.risk_score >= m.threshold order by e.ts desc limit 10"
 ```
 
+### Edit War Detector and What Changed (Phase 8)
+
+**Edit wars:** pages where editors keep reverting *each other* (at least 3 reverts with a
+back-and-forth pair), scored 0-100, with a revert-by-revert timeline. The detector runs
+inside the radar service every 5 minutes; by hand:
+
+```bash
+python -m wikipulse.wars                     # detect and list the hottest wars
+python -m wikipulse.wars --timeline 12       # timeline of war #12, with diff links
+```
+
+**What Changed:** a plain-English summary of a page's recent edits from the real diff:
+what was added, removed and reworded, references, sections, and links to the full diff.
+Cached after the first request.
+
+```bash
+python -m wikipulse.changes "Political views of J. K. Rowling" --hours 12
+```
+
+These describe edit patterns on pages, not people; usernames appear only as Wikipedia
+shows them, and text is attributed under CC BY-SA 4.0.
+
 ### Delta Lake on Databricks Free Edition (Phase 7)
 
 [`databricks/wikipulse_delta_lakehouse.py`](databricks/wikipulse_delta_lakehouse.py) is a
@@ -318,7 +338,7 @@ docker compose run --rm dev pytest -m integration
 | 5 | Breaking News Radar + pageview confirmation | Done |
 | 6 | Vandalism model vs Lift Wing | Done |
 | 7 | Databricks / Delta Lake notebook | Done (Databricks run: see docs/DATABRICKS.md) |
-| 8 | Edit War Detector, What Changed | |
+| 8 | Edit War Detector, What Changed | Done |
 | 9 | AI explanations, Story Clusters | |
 | 10 | FastAPI backend + public API | |
 | 11 | Next.js frontend | |

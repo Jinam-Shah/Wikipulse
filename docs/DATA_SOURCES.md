@@ -74,7 +74,10 @@ The live stream list is at `https://stream.wikimedia.org/?spec`. On 2026-11-06 i
 - **URL:** `https://en.wikipedia.org/w/api.php`
 - **Calls:** `action=compare&fromrev=<id>&torelative=prev` (diff HTML),
   `action=query&prop=revisions` (revision metadata, page protection via `prop=info&inprop=protection`)
-- **Use:** What Changed summaries, edit war analysis, diff-based model features (Phases 6, 8).
+- **Use (Phase 8):** What Changed: one `action=compare&fromrev=A&torev=B&prop=diff` call per
+  page and period, parsed from the table-format diff, cached in `change_summaries`.
+- **Observed 2026-12-29:** from the shared cloud IP, about every other request got 429 with
+  `Retry-After` of 1-43 s; `wikipulse.wikimedia.http.WikimediaClient` waits and retries.
 - **Verified:** `action=compare` returned HTTP 200 on 2026-11-06.
 - **Etiquette:** serial requests, `maxlag` parameter for non-interactive jobs, User-Agent.
 
