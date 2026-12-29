@@ -226,6 +226,33 @@ a longer window trades that against fewer usable recent edits (D-034).
 | Scorer container reading a model trained in the dev container | 5,686 edits scored | `docker compose --profile pipeline run --rm scorer python -m wikipulse.ml.score --once` |
 | Weekly DAG on a fresh lake | success: snapshot skipped (no lake yet), training ran in Airflow (model `lgbm-202611100323`), 6 min 13 s | `airflow dags test wikipulse_weekly_retrain` |
 
+## Phase 7 - Databricks notebook (Delta Lake)
+
+### Local Spark 4.2.0 + Delta Lake 4.4.1 (cloud-dev, 4 cores, `databricks/run_local.py`)
+
+Input: 48 h of **synthetic** `samplewiki` edits (`python -m wikipulse.devtools.sample --hours 48 --edits-per-hour 3000`),
+exported and bundled with `python -m wikipulse.lake export --hours 48` and
+`python -m wikipulse.lake bundle --hours 48` -> 141,120 rows in 48 hourly files, 8.8 MB zip.
+
+| Step | First run | Re-run on the same files |
+|---|---|---|
+| Bronze (Parquet -> Delta, `replaceWhere`) | 141,120 rows, 14.3 s | 141,120 rows, 19.0 s |
+| Silver `MERGE` on `event_id` | inserted 141,120, 10.7 s | **inserted 0, updated 0**, 11.5 s |
+| Time travel | version 0: 0 rows, version 1: 141,120 | earlier versions still readable |
+| `OPTIMIZE` silver | 6 -> 1 files | 4 -> 1 files |
+| Training features (Spark windows) | 123,117 rows, 32.8 s (label code before the D-038 fix) | 123,117 rows, reverted share 0.0357, 35.4 s (final label code) |
+| Whole notebook, wall clock | 2 min 1 s (includes JVM start and first Delta jar download) | 1 min 45 s |
+
+Label parity, Spark vs `wikipulse.ml.labels` on the same 123,117 edits: first version
+**99.89 %** (133 disagreements: a bug, see D-038), after the fix **100.00 % (0 disagreements)**.
+`pytest -m spark`: 1 passed in 103 s.
+
+### Databricks Free Edition (serverless)
+
+| Metric | Value |
+|---|---|
+| Notebook on real enwiki data | not measured yet: run it per docs/DATABRICKS.md and record the printed lines here |
+
 ## Tests
 
 | Suite | Count | Date | Command |
@@ -244,4 +271,6 @@ a longer window trades that against fewer usable recent edits (D-034).
 | pytest integration (Phase 5) | 23 passed | 2026-11-09 | `pytest -m integration` (cloud-dev) |
 | pytest unit (Phase 6) | 128 passed | 2026-11-10 | `docker compose run --rm dev pytest` (cloud-dev) |
 | pytest integration (Phase 6) | 24 passed | 2026-11-10 | `docker compose run --rm dev pytest -m integration` (cloud-dev) |
+| pytest unit (Phase 7) | 130 passed | 2026-11-10 | `pytest` (cloud-dev) |
+| pytest spark (Phase 7) | 1 passed | 2026-11-10 | `pytest -m spark` (cloud-dev) |
 | Playwright | not measured | | |

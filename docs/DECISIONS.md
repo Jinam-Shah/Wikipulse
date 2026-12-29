@@ -514,3 +514,40 @@ Newest at the bottom. Format: `D-<number> (<date>, Phase <n>)`.
 - The score is "estimated probability this edit gets reverted". The UI must label it as an
   automated estimate and never call a person a vandal (spec Part J); usernames are never
   model features (only counts about the account).
+
+## D-038 (2026-11-10, Phase 7) - Databricks notebook: batch + MERGE, runnable off Databricks
+
+- **Free tier checked (rule 1):** Databricks Free Edition is free with no credit card,
+  serverless only, non-commercial, with a daily compute quota (official limitations pages,
+  updated 2026-10-18 and 2026-11-05). Python is supported; R/Scala aren't.
+- **Data path:** `python -m wikipulse.lake bundle` zips the raw hourly Parquet (Hive layout).
+  The UI uploads files, not folder trees, into a Unity Catalog volume, and the notebook unzips
+  it there.
+- **Bronze:** batch read + `replaceWhere` on the days present, so re-running reloads
+  exactly those days. Auto Loader would be the incremental option on Databricks, but isn't
+  available in open-source Spark, and the same notebook must run in CI.
+- **Silver:** `MERGE ... ON event_id` (insert new, update only if the source row is newer),
+  liquid clustering on `(wiki, page_id)`, change data feed on. **Gold:** `MERGE` for hourly
+  page activity; a small `CREATE OR REPLACE` daily summary.
+- **Time travel:** `DESCRIBE HISTORY`, `versionAsOf`, and the change feed of the latest
+  version. **OPTIMIZE** compacts and clusters silver.
+- **Features at scale:** the vandalism label and point-in-time features with window
+  functions (`rangeBetween(-seconds, -1)`: strictly earlier edits). The Spark label first
+  disagreed with the Python one on 133 of 123,117 edits. Spark picked the *earliest* edit
+  made on the restored state instead of the most recent, which wrongly included an earlier
+  revert, and it lacked the 15-edit depth cap. After fixing both: **100 % agreement**, now
+  asserted in CI.
+- **Serverless rules respected:** no RDD/SparkContext/cache-table SQL, no DBFS,
+  `_metadata.file_path` instead of `input_file_name()`, absolute paths.
+- The notebook detects `dbutils`; without it (local Spark), it uses an env-var volume and the
+  default catalog, and `databricks/run_local.py` runs it unchanged with Delta Lake OSS.
+
+## D-039 (2026-11-10, Phase 7) - Raw exports carry parent_rev_sha1; Iceberg evolves in place
+
+- The Spark labels need the parent content hash, so the raw export schema gained
+  `parent_rev_sha1` (nullable). Existing Iceberg tables (like a lake built in Phases 3-6) get
+  the column through `update_schema().union_by_name(...)`: a metadata-only change, where old
+  data files read it as null and nothing is rewritten. Unit-tested.
+- Hours exported before Phase 7 have null parent hashes, so labels for them rely on earlier
+  revisions seen in the data (D-034). Re-export them (`lake run --start ...`) while they're
+  still in Postgres to fill the column.
