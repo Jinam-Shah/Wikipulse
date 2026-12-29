@@ -44,6 +44,11 @@ wikipulse-train = "wikipulse.ml.train:main"
 wikipulse-score = "wikipulse.ml.score:main"
 
 [project.optional-dependencies]
+# Local Spark + Delta Lake, only to test the Databricks notebook (Phase 7). Needs Java 17+.
+spark = [
+  "pyspark>=4.0.1,<=4.2.0",
+  "delta-spark>=4.0,<5",
+]
 dev = [
   "pytest>=8",
   "ruff>=0.6",
@@ -58,9 +63,10 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Integration tests need the docker compose stack; run them with: pytest -m integration
-addopts = "-q -m 'not integration'"
+addopts = "-q -m 'not integration and not spark'"
 markers = [
   "integration: needs the docker compose stack running (skipped by default in unit runs)",
+  "spark: needs pyspark + delta-spark + Java (pip install -e '.[spark]'); run with -m spark",
 ]
 
 [tool.ruff]
@@ -70,3 +76,7 @@ src = ["src", "tests", "scripts", "airflow/dags"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+# Databricks notebook: markdown tables in "# MAGIC" cells are naturally long.
+"databricks/wikipulse_delta_lakehouse.py" = ["E501"]

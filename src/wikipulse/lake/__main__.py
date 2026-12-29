@@ -65,6 +65,11 @@ def main(argv: list[str] | None = None) -> int:
         sp.add_argument("--start", help="first hour (ISO 8601, UTC)")
         sp.add_argument("--end", help="end hour, exclusive (default: now)")
     sub.add_parser("status")
+    bun = sub.add_parser("bundle", help="zip raw hourly Parquet for upload to Databricks")
+    bun.add_argument("--hours", type=int, default=96, help="last N finished hours")
+    bun.add_argument("--start", help="first hour (ISO 8601, UTC)")
+    bun.add_argument("--end", help="end hour, exclusive (default: now)")
+    bun.add_argument("--out", default="exports", help="output folder (default: ./exports)")
     snap = sub.add_parser("snapshot", help="write a training snapshot of silver edits")
     snap.add_argument("--days", type=int, default=7)
     snap.add_argument("--end", help="window end (ISO 8601, UTC; default: last finished hour)")
@@ -82,6 +87,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "dbt":
         return run_dbt(paths, args.dbt_args)
+
+    if args.cmd == "bundle":
+        from wikipulse.lake.bundle import make_bundle
+
+        b = make_bundle(paths, _hours(args), Path(args.out))
+        print(f"bundle {b.path}  hours={b.hours} rows={b.rows} size={b.bytes / 1e6:.1f} MB")
+        return 0
 
     if args.cmd == "snapshot":
         from pyiceberg.exceptions import NoSuchTableError

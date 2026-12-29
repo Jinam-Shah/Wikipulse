@@ -232,6 +232,25 @@ High-risk edits right now:
 docker exec -it wikipulse-postgres psql -U wikipulse -c "select e.ts, e.page_title, round(e.risk_score::numeric,2) risk, e.comment from edits e, model_runs m where m.is_current and e.risk_score >= m.threshold order by e.ts desc limit 10"
 ```
 
+### Delta Lake on Databricks Free Edition (Phase 7)
+
+[`databricks/wikipulse_delta_lakehouse.py`](databricks/wikipulse_delta_lakehouse.py) is a
+Databricks notebook: PySpark over the raw hourly Parquet -> Delta bronze/silver/gold with
+**MERGE** upserts, **time travel** and change data feed, **OPTIMIZE** with liquid clustering,
+and the vandalism model's labels and features built at scale with window functions (100 %
+identical to the Python labels). Step-by-step guide: [docs/DATABRICKS.md](docs/DATABRICKS.md).
+
+```bash
+docker compose run --rm dev python -m wikipulse.lake bundle --hours 96   # zip to upload
+```
+
+It also runs unchanged on local Spark + Delta Lake (needs Java 17+), which is how CI tests it:
+
+```bash
+pip install -e ".[spark]"
+pytest -m spark
+```
+
 ### Schedule it with Airflow (Phase 4)
 
 ```bash
@@ -298,7 +317,7 @@ docker compose run --rm dev pytest -m integration
 | 4 | Airflow DAGs | Done |
 | 5 | Breaking News Radar + pageview confirmation | Done |
 | 6 | Vandalism model vs Lift Wing | Done |
-| 7 | Databricks / Delta Lake notebook | |
+| 7 | Databricks / Delta Lake notebook | Done (Databricks run: see docs/DATABRICKS.md) |
 | 8 | Edit War Detector, What Changed | |
 | 9 | AI explanations, Story Clusters | |
 | 10 | FastAPI backend + public API | |

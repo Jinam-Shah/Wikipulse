@@ -115,6 +115,14 @@ def ensure_tables(catalog) -> dict[str, Table]:
         namespace = identifier.split(".")[0]
         catalog.create_namespace_if_not_exists(namespace)
         table = catalog.create_table_if_not_exists(identifier, schema=schema)
+        missing = set(schema.names) - {f.name for f in table.schema().fields}
+        if missing:
+            # Schema evolution: add new (nullable) columns to an existing table in place.
+            # Old data files simply read them as null; nothing is rewritten.
+            with table.update_schema() as update:
+                update.union_by_name(schema)
+            table = catalog.load_table(identifier)
+            log.info("evolved %s: added %s", identifier, sorted(missing))
         if not table.spec().fields:
             with table.update_spec() as spec:
                 spec.add_field(ts_col, DayTransform(), f"{ts_col}_day")

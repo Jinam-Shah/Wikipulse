@@ -28,6 +28,24 @@ jobs:
       - name: Pytest
         run: pytest
 
+  databricks-notebook:
+    name: Databricks notebook on local Spark + Delta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,spark]"
+      - name: Notebook runs, is idempotent, labels match Python
+        run: pytest -m spark
+
   compose-smoke:
     name: Docker compose smoke test
     runs-on: ubuntu-latest

@@ -255,6 +255,9 @@ services:
     user: "${AIRFLOW_UID:-50000}:0"
     environment:
       HOME: /tmp
+      # uid 50000 has no name in this image; MLflow (and getpass) read these instead.
+      LOGNAME: wikipulse
+      USER: wikipulse
       WIKIPULSE_KAFKA_BOOTSTRAP: redpanda:9092
       WIKIPULSE_DATABASE_URL: postgresql://${POSTGRES_USER:-wikipulse}:${POSTGRES_PASSWORD:-wikipulse}@postgres:5432/${POSTGRES_DB:-wikipulse}
       # Same path as in Airflow: Iceberg metadata stores absolute file paths, so every

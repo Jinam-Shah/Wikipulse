@@ -38,6 +38,8 @@ RAW_EDITS = pa.schema(
         pa.field("risk_score", pa.float32()),
         pa.field("model_version", pa.string()),
         pa.field("processed_at", TS, nullable=False),
+        # Added in Phase 7 (nullable, so older lakes evolve in place; see ensure_tables).
+        pa.field("parent_rev_sha1", pa.string()),
     ]
 )
 RAW_COLUMNS = [f.name for f in RAW_EDITS]
