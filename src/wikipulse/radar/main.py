@@ -37,6 +37,7 @@ WINDOWS = Counter("wikipulse_radar_windows_total", "5-minute windows evaluated")
 TRENDS = Counter("wikipulse_radar_trends_total", "Trend lifecycle events", ["event"])
 OPEN = Gauge("wikipulse_radar_open_trends", "Trends currently open")
 WATERMARK = Gauge("wikipulse_radar_watermark_timestamp_seconds", "Last window evaluated")
+WARS = Gauge("wikipulse_edit_wars_active", "Edit wars currently active")
 VIEWS = Counter("wikipulse_radar_view_checks_total", "Page-view checks by result", ["status"])
 
 
@@ -118,6 +119,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--since", help="first window when there is no watermark (ISO 8601, UTC)")
     p.add_argument("--grace-seconds", type=float, default=120)
     p.add_argument("--no-pageviews", action="store_true")
+    p.add_argument("--no-wars", action="store_true", help="skip the edit war detector")
     p.add_argument("--no-metrics-server", action="store_true")
     p.add_argument("--log-level", default="INFO")
     return p
@@ -157,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.rebuild:
             store.reset(conn)
             log.info("radar state reset")
-        last_confirm = last_prune = float("-inf")
+        last_confirm = last_prune = last_wars = float("-inf")
         while not stopping["flag"]:
             processed = process_available(conn, params, grace, since)
             now = datetime.now(UTC)
@@ -167,6 +169,18 @@ def main(argv: list[str] | None = None) -> int:
                     confirm_pending(conn, client, now)
                 except Exception as exc:  # confirmation is best-effort; detection must go on
                     log.warning("page-view confirmation failed: %s", exc)
+            if not args.no_wars and time.monotonic() - last_wars >= 300:
+                last_wars = time.monotonic()
+                try:  # Phase 8: the edit war detector shares the radar's loop
+                    from wikipulse.wars.store import detect
+
+                    r = detect(conn)
+                    WARS.set(r.active)
+                    if r.wars_upserted:
+                        log.info("edit wars: %d episodes updated, %d active", r.wars_upserted,
+                                 r.active)  # fmt: skip
+                except Exception as exc:
+                    log.warning("edit war detection failed: %s", exc)
             if time.monotonic() - last_prune >= 3600:
                 last_prune = time.monotonic()
                 store.prune_baselines(conn, now - timedelta(days=3))
