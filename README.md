@@ -4,13 +4,14 @@
 spots breaking news from sudden edit spikes, explains in plain English what changed and why,
 detects edit wars and likely vandalism, and alerts users when a topic they follow starts moving.
 
-> **Status:** Phases 0-10 done. Live Wikipedia edits stream through Kafka into Postgres;
+> **Status:** Phases 0-11 done. Live Wikipedia edits stream through Kafka into Postgres;
 > the **Breaking News Radar** flags spikes (with a measured lead time on real news), every
 > edit gets a **Vandalism Risk Score** (compared with Wikimedia's Lift Wing), the
 > **Edit War Detector** finds back-and-forth reverts, **What Changed** summarizes a page's
 > recent edits from the real diff, **AI Trend Explanations** say why a page is trending (with
 > sources), and **Story Clusters** group trending pages about the same story. A **FastAPI**
-> backend serves all of it as a public REST API with keys, rate limits and OpenAPI docs.
+> backend serves all of it as a public REST API with keys, rate limits and OpenAPI docs, and
+> a **Next.js web app** shows it live, with accounts, watchlists and an embeddable widget.
 > Underneath: an hourly Airflow lakehouse (Iceberg + dbt) and a Delta Lake notebook for
 > Databricks.
 
@@ -41,7 +42,7 @@ flowchart LR
 
 | Mode | What runs | Where | Status |
 |---|---|---|---|
-| **Full streaming mode** | Redpanda, producer, stream processor, Airflow, Prometheus, Grafana | Your machine, `docker compose` | Everything except Grafana works |
+| **Full streaming mode** | Redpanda, producer, stream processor, radar, AI jobs, API, web app, Airflow, Prometheus, Grafana | Your machine, `docker compose` | Everything except Grafana works |
 | **Hosted mode** | GitHub Actions every 15 min samples the stream, processes it with the same code, writes to Neon; app on Vercel, API on Render | Free cloud tiers | Not built yet (Phase 13) |
 
 Hosted mode samples a few minutes of the stream per run, so its trend detection is less
@@ -285,6 +286,37 @@ On Windows run these in the dev container (`docker compose run --rm dev python -
 wikipulse.ai ...`). In the pipeline the `ai` service does both every 10 minutes, with a
 hard daily cap on Gemini requests (`WIKIPULSE_GEMINI_MAX_PER_DAY`, default 200).
 
+### The web app (Phase 11)
+
+A Next.js app with a live dashboard (edits per minute, bot and anonymous share, trending
+pages, stories, high-risk edits, edit wars), trend pages with the AI explanation and its
+sources, story, edit war and page views, What Changed on demand, sign-in (email +
+password, optional Google), a watchlist, settings (alert preferences, API keys, data
+export, account deletion), and an embeddable "Trending now" widget.
+
+1. Add two secrets to `.env`. Generate each with
+   `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+   - `AUTH_SECRET`: signs the sign-in cookies.
+   - `WIKIPULSE_API_SERVICE_TOKEN`: lets the web server call the API for signed-in users.
+2. Start it:
+
+```bash
+docker compose --profile pipeline up -d --build api web
+```
+
+3. Open <http://localhost:3000>.
+
+For development with hot reload, run `npm install` and `npm run dev` in `web/` (copy
+`web/.env.example` to `web/.env.local` first). Tests: `npm test`, `npm run lint`,
+`npm run typecheck`.
+
+To add the widget to a site, paste this:
+
+```html
+<div data-wikipulse-trending data-limit="5"></div>
+<script src="http://localhost:3000/widget.js" async></script>
+```
+
 ### The API (Phase 10)
 
 A FastAPI service serves everything above as a read-only public API, plus the endpoints
@@ -406,7 +438,7 @@ docker compose run --rm dev pytest -m ai    # story clustering with the real emb
 | 8 | Edit War Detector, What Changed | Done |
 | 9 | AI explanations, Story Clusters | Done |
 | 10 | FastAPI backend + public API | Done |
-| 11 | Next.js frontend | |
+| 11 | Next.js frontend | Done (email verification and password reset come with email in Phase 12) |
 | 12 | Alerts and Daily Pulse | |
 | 13 | Hosted mode, deployment, final README | |
 
@@ -433,6 +465,8 @@ docker compose run --rm dev pytest -m ai    # story clustering with the real emb
   (see [D-007](docs/DECISIONS.md)).
 - The published dbt docs are built on synthetic data in CI, because GitHub Actions has no
   access to your local stream; the models and tests are identical.
+- Email verification and password reset aren't built yet (they need an email provider,
+  Phase 12), so accounts are not yet proven to own their email address.
 - API rate limits live in the API process's memory, so they reset on restart and would not
   be shared across several instances (fine for one instance; see D-048).
 - Data-quality failures show in Airflow and the `data_quality_checks` table; email/push

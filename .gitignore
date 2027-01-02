@@ -47,3 +47,6 @@ logs/
 
 # Databricks upload bundles (Phase 7)
 exports/
+
+# Scratch output pasted into chats (Phase 9 follow-up)
+*-output.txt
