@@ -49,6 +49,11 @@ spark = [
   "pyspark>=4.0.1,<=4.2.0",
   "delta-spark>=4.0,<5",
 ]
+# Story clusters (Phase 9): sentence-transformers pulls in PyTorch. Install CPU-only torch
+# first to keep it small: pip install torch --index-url https://download.pytorch.org/whl/cpu
+ai = [
+  "sentence-transformers>=5,<6",
+]
 dev = [
   "pytest>=8",
   "ruff>=0.6",
@@ -63,10 +68,11 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Integration tests need the docker compose stack; run them with: pytest -m integration
-addopts = "-q -m 'not integration and not spark'"
+addopts = "-q -m 'not integration and not spark and not ai'"
 markers = [
   "integration: needs the docker compose stack running (skipped by default in unit runs)",
   "spark: needs pyspark + delta-spark + Java (pip install -e '.[spark]'); run with -m spark",
+  "ai: needs sentence-transformers and the embedding model (pip install -e '.[ai]'); run with -m ai",
 ]
 
 [tool.ruff]
@@ -82,3 +88,6 @@ select = ["E", "F", "I", "B", "UP", "W"]
 "databricks/wikipulse_delta_lakehouse.py" = ["E501"]
 # Fixture strings that mirror real MediaWiki diff HTML.
 "tests/unit/test_changes_diff.py" = ["E501"]
+# LLM prompts: one rule per line reads better than wrapped text.
+"src/wikipulse/ai/explain.py" = ["E501"]
+"src/wikipulse/ai/stories.py" = ["E501"]

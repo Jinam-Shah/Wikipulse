@@ -53,7 +53,7 @@ class _DiffParser(HTMLParser):
 
     def _finish_row(self):
         cls = [c for c, _ in self._cells]
-        text = {c.split()[0]: t for c, t in self._cells}
+        text = {(c.split() or [""])[0]: t for c, t in self._cells}  # class-less cells: ""
         dele = next((t for c, t in self._cells if "diff-deletedline" in c), None)
         add = next((t for c, t in self._cells if "diff-addedline" in c), None)
         if any("diff-lineno" in c for c in cls):

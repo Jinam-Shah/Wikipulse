@@ -4,12 +4,13 @@
 spots breaking news from sudden edit spikes, explains in plain English what changed and why,
 detects edit wars and likely vandalism, and alerts users when a topic they follow starts moving.
 
-> **Status:** Phases 0-8 done. Live Wikipedia edits stream through Kafka into Postgres;
+> **Status:** Phases 0-9 done. Live Wikipedia edits stream through Kafka into Postgres;
 > the **Breaking News Radar** flags spikes (with a measured lead time on real news), every
 > edit gets a **Vandalism Risk Score** (compared with Wikimedia's Lift Wing), the
-> **Edit War Detector** finds back-and-forth reverts, and **What Changed** summarizes a page's
-> recent edits from the real diff. Underneath: an hourly Airflow lakehouse (Iceberg + dbt) and
-> a Delta Lake notebook for Databricks.
+> **Edit War Detector** finds back-and-forth reverts, **What Changed** summarizes a page's
+> recent edits from the real diff, **AI Trend Explanations** say why a page is trending (with
+> sources), and **Story Clusters** group trending pages about the same story. Underneath: an
+> hourly Airflow lakehouse (Iceberg + dbt) and a Delta Lake notebook for Databricks.
 
 ## Architecture
 
@@ -42,7 +43,9 @@ flowchart LR
 | **Hosted mode** | GitHub Actions every 15 min samples the stream, processes it with the same code, writes to Neon; app on Vercel, API on Render | Free cloud tiers | Not built yet (Phase 13) |
 
 Hosted mode samples a few minutes of the stream per run, so its trend detection is less
-complete than full streaming mode. Today, **nothing runs in the cloud except CI.**
+complete than full streaming mode. Today, **nothing runs in the cloud except CI.** The only
+outside services are called from your machine: Wikimedia's APIs, Google's Gemini API (free
+tier, Phase 9) and a one-time model download from Hugging Face.
 
 ## Run it locally
 
@@ -252,6 +255,34 @@ python -m wikipulse.changes "Political views of J. K. Rowling" --hours 12
 These describe edit patterns on pages, not people; usernames appear only as Wikipedia
 shows them, and text is attributed under CC BY-SA 4.0.
 
+### AI Trend Explanations and Story Clusters (Phase 9)
+
+**Explanations:** when a trend is confirmed by page views, WikiPulse gathers the page
+summary, the editors' edit summaries and the real diff of the trend, and asks **Gemini**
+(free tier) for a 2-3 sentence neutral explanation that uses only that material and says
+"unclear" when the edits don't explain the spike. The sources are stored and shown with
+links; an explanation is refreshed only when the trend doubles.
+
+**Story Clusters:** trending pages from the last 24 h are embedded locally with
+`all-MiniLM-L6-v2`, grouped when they are clearly about the same story, and given a short
+AI-written headline (the model also confirms the pages really belong together).
+
+Get a free Gemini API key at <https://aistudio.google.com/apikey> (no card needed for the
+free tier) and put it in `.env` as `GEMINI_API_KEY=...` (`.env` is git-ignored). Without a
+key everything still runs: explanations are skipped and stories get plain titles.
+
+```bash
+python -m wikipulse.ai check                    # key valid? model available? (1 request)
+python -m wikipulse.ai explain --trend 1 --dry-run   # see exactly what would be sent
+python -m wikipulse.ai explain                  # explain confirmed trends that are due
+python -m wikipulse.ai stories                  # rebuild story clusters
+python -m wikipulse.ai show                     # current stories and latest explanations
+```
+
+On Windows run these in the dev container (`docker compose run --rm dev python -m
+wikipulse.ai ...`). In the pipeline the `ai` service does both every 10 minutes, with a
+hard daily cap on Gemini requests (`WIKIPULSE_GEMINI_MAX_PER_DAY`, default 200).
+
 ### Delta Lake on Databricks Free Edition (Phase 7)
 
 [`databricks/wikipulse_delta_lakehouse.py`](databricks/wikipulse_delta_lakehouse.py) is a
@@ -316,6 +347,7 @@ Or the same inside the Linux dev container (works even where Windows blocks nati
 docker compose --profile tools build dev
 docker compose run --rm dev pytest
 docker compose run --rm dev pytest -m integration
+docker compose run --rm dev pytest -m ai    # story clustering with the real embedding model
 ```
 
 ## Project docs
@@ -339,7 +371,7 @@ docker compose run --rm dev pytest -m integration
 | 6 | Vandalism model vs Lift Wing | Done |
 | 7 | Databricks / Delta Lake notebook | Done (Databricks run: see docs/DATABRICKS.md) |
 | 8 | Edit War Detector, What Changed | Done |
-| 9 | AI explanations, Story Clusters | |
+| 9 | AI explanations, Story Clusters | Done |
 | 10 | FastAPI backend + public API | |
 | 11 | Next.js frontend | |
 | 12 | Alerts and Daily Pulse | |
@@ -354,6 +386,9 @@ docker compose run --rm dev pytest -m integration
   [rate limits](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits).
 - Vandalism scores are automated probability estimates, not accusations. Edit war views describe
   edit patterns on pages, not people.
+- AI explanations and story titles are labelled as AI-generated, are built only from the
+  linked Wikipedia sources, and never name editors. Only public Wikipedia text is sent to
+  Gemini.
 - WikiPulse is an independent project and is not affiliated with or endorsed by the Wikimedia Foundation.
 
 ## Known limitations
@@ -369,6 +404,12 @@ docker compose run --rm dev pytest -m integration
   alerts arrive in Phase 12.
 - If the producer is down for longer than Wikimedia's stream history, the missed edits
   can't be recovered from EventStreams.
+- AI explanations can still be wrong or incomplete even when grounded in the sources; they
+  can't know about news the edits don't mention, and say "unclear" in that case. Free-tier
+  Gemini prompts may be used by Google to improve its products (we send only public text).
+- Story clusters need at least two trending pages about one story within 24 hours, so on
+  quiet days there are none. With few trends, HDBSCAN was unreliable, so clustering uses
+  average-linkage on cosine similarity (D-044).
 
 ## License
 

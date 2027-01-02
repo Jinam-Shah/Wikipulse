@@ -1,4 +1,4 @@
-# WikiPulse developer tools image: run tests, the lakehouse and dbt inside Linux.
+# WikiPulse developer tools image: run tests, the lakehouse, dbt and the AI jobs inside Linux.
 # Used through `docker compose run --rm dev <command>`; the repo is mounted at /app,
 # so code edits on your machine are picked up without rebuilding.
 FROM python:3.12-slim
@@ -17,6 +17,13 @@ WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
 # Editable install: the package resolves to /app/src, which the mounted repo replaces.
-RUN pip install -e ".[dev]"
+# CPU-only PyTorch first (for sentence-transformers, Phase 9): the default wheel bundles
+# CUDA and is several GB larger.
+RUN pip install torch --index-url https://download.pytorch.org/whl/cpu \
+    && pip install -e ".[dev,ai]"
+# Cache for the embedding model (~90 MB, downloaded on first use). World-writable so the
+# hf-cache volume, initialised from this directory, works for any container uid.
+ENV HF_HOME=/opt/wikipulse/hf
+RUN mkdir -p /opt/wikipulse/hf && chmod 777 /opt/wikipulse/hf
 
 CMD ["bash"]

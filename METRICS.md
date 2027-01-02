@@ -274,6 +274,28 @@ processor).
 The cloud container's shared IP hit Action API 429s regularly; the client waited out every
 one (Retry-After), and no request failed.
 
+## Phase 9 - AI Trend Explanations and Story Clusters
+
+Env: cloud dev container, 2026-12-29. Input: **real enwiki article edits** replayed from
+EventStreams, 2026-12-25 00:00 to 2026-12-29 13:30 UTC: **440,985 edits** (two producer
+runs, `--since 2026-12-25T00:00:00Z` and `--since 2026-12-28T06:00:00Z`, deduplicated by the
+processor), then `python -m wikipulse.radar --rebuild --since 2026-12-25T00:00:00Z --once
+--no-pageviews` (57.9 s) -> **23 trends in 4.5 days**.
+
+| Metric | Value | Command |
+|---|---|---|
+| Story clusters formed (stories job replayed every 6 h of event time, 15 runs) | **2 stories**: NFL Christmas games (25-26 Dec: Bills, Broncos, plus a wrong member, "2026-27 Liverpool F.C. season", similarity 0.46) and NFL week 17 (27-28 Dec: up to 7 team-season pages, cohesion 0.62); unrelated trends (Cuba strikes, Serbian election, Chandigarh election...) stayed unclustered | `for t in ...; do python -m wikipulse.ai stories --now $t; done` |
+| Story continuity | week-17 story kept one id from 28 Dec 00:00 until retired; before switching matching to the overlap coefficient the same data split it into 2 stories | same |
+| Stories run time | 0.0-1.9 s when page summaries are cached; 17-56 s when new pages needed a summary (waits on Wikimedia 429s from the shared cloud IP) | log line `stories: ... in Xs` |
+| Embedding model | all-MiniLM-L6-v2, 88 MB in the `hf-cache` volume; first run in Docker (download + load + cluster) 13.4 s | `docker run ... wikipulse-dev:dev python -m wikipulse.ai stories` |
+| Dev image size with CPU PyTorch + sentence-transformers | 3.3 GB | `docker images wikipulse-dev:dev` |
+| Explanation material (dry run, 5 real trends) | 3 sources each (page summary, edit summaries, diff); prompt 2,022-4,272 characters; gathered in 0.7-2.5 s, or 52 s when an Action API 429 had to be waited out | `python -m wikipulse.ai explain --trend N --dry-run` |
+| Usernames in edit summaries sent to the model | before cleaning 4.63 % of 364,621 human edit summaries contain a username-like token; after cleaning 0.30 %, and the top 12 remaining matches are ordinary words or article names that are also usernames ("Design", "Eric Bedford"); **0 of 23 trends** had a username in the material built by `gather()` | `python scripts/check_username_scrub.py` (see D-045) |
+| Gemini explanations / titles (latency, tokens, "unclear" share) | **not measured yet**: no valid Gemini key in this environment. Run `python -m wikipulse.ai check` and `python -m wikipulse.ai explain --any-views` with your key; the numbers come from the `llm_calls` table | `select purpose, status, count(*), avg(latency_ms), avg(input_tokens), avg(output_tokens) from llm_calls group by 1, 2` |
+
+Clustering thresholds were tuned on a hand-made list of real page titles (14 pages, 4 true
+stories), and the same list is a CI test against the real model (`pytest -m ai`).
+
 ## Tests
 
 | Suite | Count | Date | Command |
@@ -296,4 +318,7 @@ one (Retry-After), and no request failed.
 | pytest spark (Phase 7) | 1 passed | 2026-11-10 | `pytest -m spark` (cloud-dev) |
 | pytest unit (Phase 8) | 145 passed, 1 skipped | 2026-12-29 | `pytest` (cloud-dev) |
 | pytest integration (Phase 8) | 27 passed | 2026-12-29 | `pytest -m integration` (cloud-dev) |
+| pytest unit (Phase 9) | 171 passed, 1 skipped | 2026-12-29 | `pytest` (cloud-dev) |
+| pytest integration (Phase 9) | 33 passed, 1 skipped | 2026-12-29 | `pytest -m integration` (cloud-dev) |
+| pytest ai, real embedding model (Phase 9) | 1 passed | 2026-12-29 | `pip install -e ".[ai]" && pytest -m ai` (cloud-dev) |
 | Playwright | not measured | | |

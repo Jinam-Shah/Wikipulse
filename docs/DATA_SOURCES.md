@@ -86,6 +86,10 @@ The live stream list is at `https://stream.wikimedia.org/?spec`. On 2026-11-06 i
 - **URL:** `https://en.wikipedia.org/api/rest_v1/page/summary/{title}`
 - **Use:** short description and lead summary as context for AI explanations and clusters (Phase 9).
 - **Verified:** HTTP 200 on 2026-11-06.
+- **How we call it (Phase 9):** through `WikimediaClient` (User-Agent, <= 60 requests/min,
+  Retry-After honoured), only for trending pages, cached for 24 h in `page_summaries`.
+  The extract is Wikipedia text (CC BY-SA 4.0): wherever it or anything derived from it is
+  shown, the article is linked.
 
 ## 5. Pageviews API
 
@@ -109,6 +113,13 @@ The live stream list is at `https://stream.wikimedia.org/?spec`. On 2026-11-06 i
 - **Docs:** https://wikitech.wikimedia.org/wiki/Machine_Learning/LiftWing/Usage
 - Falls under the same 200 req/min API limit. For bulk comparison, prefer the
   `page_revert_risk_prediction_change` stream (section 2) if it covers our edits.
+
+## 7. Non-Wikimedia services used in Phase 9
+
+| Service | Use | Free? (checked 2026-12-29 on the provider's own page) | What we send |
+|---|---|---|---|
+| **Google Gemini API** (`generativelanguage.googleapis.com`) | Trend explanations, story titles | Free tier for Flash / Flash-Lite models; key from Google AI Studio, no billing needed to stay on it | Public Wikipedia text: page summary, edit summaries, diff excerpts, page titles. Never usernames. Free-tier prompts may be used by Google to improve its products. |
+| **Hugging Face Hub** | One-time download of `sentence-transformers/all-MiniLM-L6-v2` (~90 MB, Apache-2.0) | Free, anonymous download | Nothing; the model then runs locally on CPU |
 
 ## Licensing and attribution
 

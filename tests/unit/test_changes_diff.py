@@ -106,3 +106,16 @@ def test_no_net_change_is_reported_as_cancelled_out_with_revert_count():
         "8 edits by 2 editors in the last 12 hours left the page exactly as it was: "
         "the edits cancelled each other out. 6 of the 8 edits were reverts."
     )
+
+
+def test_cells_without_a_class_do_not_crash_the_parser():
+    body = '<tr><td></td><td class="diff-addedline"><div>New text.</div></td></tr>'
+    assert [r.kind for r in parse_diff(body)] == ["added"]
+
+
+def test_period_wording_is_rounded():
+    from wikipulse.changes.service import _period
+
+    assert _period(1) == "in the last hour"
+    assert _period(48) == "in the last 2 days"
+    assert _period(3.91667) == "in the last 3.9 hours"
