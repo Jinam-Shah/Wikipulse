@@ -41,6 +41,13 @@ class Settings:
     scorer_metrics_port: int = 9110
     # --- lakehouse (Phase 3) ---
     lake_dir: Path = field(default_factory=lambda: Path("data/lake"))
+    # --- AI explanations and story clusters (Phase 9) ---
+    # Secret: set it in .env (git-ignored) or as a CI/hosting secret, never in code.
+    gemini_api_key: str = field(default="", repr=False)
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_rpm: int = 10
+    gemini_max_per_day: int = 200
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
 
     @property
     def user_agent(self) -> str:
@@ -74,4 +81,9 @@ def load_settings() -> Settings:
         radar_metrics_port=int(env("WIKIPULSE_RADAR_METRICS_PORT", "9109")),
         scorer_metrics_port=int(env("WIKIPULSE_SCORER_METRICS_PORT", "9110")),
         lake_dir=Path(env("WIKIPULSE_LAKE_DIR", "data/lake")),
+        gemini_api_key=env("GEMINI_API_KEY", ""),
+        gemini_model=env("WIKIPULSE_GEMINI_MODEL", "gemini-3.5-flash-lite"),
+        gemini_rpm=int(env("WIKIPULSE_GEMINI_RPM", "10")),
+        gemini_max_per_day=int(env("WIKIPULSE_GEMINI_MAX_PER_DAY", "200")),
+        embedding_model=env("WIKIPULSE_EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
     )

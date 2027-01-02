@@ -597,3 +597,93 @@ Newest at the bottom. Format: `D-<number> (<date>, Phase <n>)`.
 - Cached in `change_summaries` by (wiki, from_revision, to_revision): built on demand, then
   served instantly until a newer edit changes the range. Attribution (CC BY-SA 4.0) is
   stored with every summary.
+
+## D-042 (2026-12-29, Phase 9) - Gemini free tier over plain REST, with a hard daily budget
+
+- **Problem:** spec D4/D8 need an LLM for trend explanations and cluster titles, and Part A
+  rule 1 says free only.
+- **Checked on Google's own pages (2026-12-29):** the Gemini API pricing page lists a
+  **Free tier** ("Free of charge" input and output) for its Flash and Flash-Lite models; a key
+  comes from Google AI Studio, and billing is only needed to *leave* the free tier. Free-tier
+  prompts may be used by Google to improve its products, which is acceptable here because we
+  only send public Wikipedia text and edit summaries (never usernames or anything private).
+  Google publishes per-model free limits on the AI Studio rate-limit page rather than in the
+  docs, so the defaults below are conservative and configurable.
+- **Options:** Google's `google-genai` SDK; plain REST with httpx (already a dependency).
+- **Choice:** plain REST, one endpoint (`models/{model}:generateContent`), JSON mode
+  (`responseMimeType: application/json`), key in the `x-goog-api-key` **header** so it never
+  appears in a URL or a log. Model is configurable (`WIKIPULSE_GEMINI_MODEL`, default a
+  Flash-Lite model); `python -m wikipulse.ai check` lists the models the key can use and makes
+  one test request.
+- **Guard rails:** paced to 10 requests/min, retries 429/5xx with backoff, and a hard
+  **daily budget** (`WIKIPULSE_GEMINI_MAX_PER_DAY`, default 200) enforced from the `llm_calls`
+  table, which also records tokens and latency for METRICS.md. With no key everything still
+  runs: explanations are skipped and clusters get plain fallback titles.
+
+## D-043 (2026-12-29, Phase 9) - Trend explanations: numbered sources, "unclear" allowed, refresh on growth
+
+- **Trigger:** trends confirmed by page views (spec D4). `--any-views` also explains
+  unconfirmed ones, for when the Pageviews API is unreachable (our cloud IP is often 429'd).
+- **Material**, each a numbered source with a link: S1 the REST page summary (cached a day in
+  `page_summaries`), S2 up to 20 distinct human edit summaries from the trend (section
+  markers made readable, **usernames removed**, see D-045), S3 the Phase 8 net diff of the
+  whole trend (one Action API call, reused from the `change_summaries` cache).
+- **Prompt rules:** only the given material, no outside knowledge or guessed events; 2-3
+  neutral sentences; describe the page, never the editors; say it is **unclear** when the
+  edits don't explain the spike; reply as JSON with the source ids used. The reply is
+  validated (non-empty text, verdict, only real source ids) and stored with the cited
+  sources, the model name and a prompt version.
+- **Refresh:** a new explanation only when the trend has at least **doubled** in edits *and*
+  gained 10 or more since the last one; history is kept (latest row wins).
+- **Labelling:** shown as "AI-generated from the sources below" with CC BY-SA attribution.
+
+## D-044 (2026-12-29, Phase 9) - Story clusters: MiniLM embeddings + average-linkage clustering
+
+- **Embeddings:** `sentence-transformers/all-MiniLM-L6-v2` on CPU (free, local, 384-dim),
+  over "title. short description. first two sentences of the lead". It's an optional extra
+  (`.[ai]`); CPU-only PyTorch keeps the image a few GB smaller than the default CUDA build.
+- **Clustering, tried first:** scikit-learn's HDBSCAN (the spec's example). On our sizes
+  (tens of trending pages) it was unreliable: three near-identical vectors came out as
+  **all noise** with `leaf` selection, and `eom` dropped one of the three. That is expected
+  behaviour for a density method on tiny sets, not a bug we can tune away.
+- **Choice:** average-linkage agglomerative clustering on cosine distance, cut at
+  1 - 0.40, so two groups merge only when their **mean pairwise cosine similarity** is at
+  least 0.40, then each member must average at least 0.35 with the rest. Cohesion is pairwise
+  on purpose: similarity to the centroid flatters pairs (two pages with cosine 0.15 both score
+  about 0.76 against their midpoint), which let "Ancient Egypt" + "Python" through in an early
+  version. Thresholds were tuned on real page titles and are checked in CI against the real
+  model (`pytest -m ai`).
+- **Second check:** the LLM writes the headline *and* says whether the pages really share a
+  story; if not, the group is dropped.
+- **Outliers:** the LLM may also name pages that belong to a different topic; they are
+  dropped and remembered (`clusters.excluded_trend_ids`) so later runs keep them out. Found
+  on real data: "2026-27 Liverpool F.C. season" sat at similarity 0.46 inside an NFL story,
+  while "2026 Chilean presidential election" (which does belong with its candidates) scores
+  0.435 in the tuning set, so no threshold separates the two; the LLM can.
+- **Stability:** each new group is matched to the active clusters by the **overlap
+  coefficient** (|A & B| / min(|A|, |B|) >= 0.5, ties by Jaccard), so a story keeps its id and
+  title as pages join *and* as older pages age out. Jaccard was used first and split a real
+  story in two when 4 of its 7 pages left the 24 h window (3/7 = 0.43). A story is retitled only
+  when membership changes a lot (Jaccard < 0.67) or it still has a fallback title (fallback
+  titles are recomputed every run). Clusters whose pages stop trending (24 h, event time) are
+  retired. `trends.cluster_id` points at the current story.
+- **Where it runs:** the `ai` compose service (pipeline profile) runs explanations + stories
+  every 10 minutes; it uses the dev image because that has PyTorch, keeping the slim
+  pipeline image unchanged.
+
+## D-045 (2026-12-29, Phase 9) - Never send usernames to the LLM
+
+- **Problem:** spec Part J (edit views describe pages, not people) and our own prompt rule
+  "never name editors". A dry run on the real 2026 Serbian presidential election trend showed
+  automatic summaries carry usernames: "Undid revision 1393583843 by
+  [[Special:Contributions/X|X]] ([[User talk:X|talk]])", temporary accounts (`~2026-...`),
+  rollback's plain-text "to last version by X", citation-bot "Suggested by X", and bots
+  signing their own summaries.
+- **Choice:** `clean_comment` replaces any user / talk / contributions link and temporary
+  account with "an editor", reduces other wiki links to their text, rewrites the rollback and
+  "Suggested by" patterns, and replaces every plain-text occurrence of the names of the
+  page's editors in the trend window (whole words). Bot summaries are left out entirely.
+- **Measured** on 364,621 real human summaries: username-like tokens drop from 4.63 % to
+  0.30 %, and the remaining matches checked by hand are ordinary words or article names that
+  happen to be usernames; 0 of 23 real trends had a username in the material. Unit tests use
+  the real summaries.

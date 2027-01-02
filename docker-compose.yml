@@ -187,6 +187,31 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  ai:
+    # Phase 9: AI trend explanations + story clusters, every 10 minutes. Uses the dev
+    # image because it carries sentence-transformers (CPU PyTorch).
+    image: wikipulse-dev:dev
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: wikipulse-ai
+    profiles: ["pipeline"]
+    command: ["python", "-m", "wikipulse.ai", "run", "--loop"]
+    environment:
+      WIKIPULSE_DATABASE_URL: postgresql://${POSTGRES_USER:-wikipulse}:${POSTGRES_PASSWORD:-wikipulse}@postgres:5432/${POSTGRES_DB:-wikipulse}
+      WIKIPULSE_CONTACT: ${WIKIPULSE_CONTACT:-https://github.com/jinam-shah/wikipulse/issues}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      WIKIPULSE_GEMINI_MODEL: ${WIKIPULSE_GEMINI_MODEL:-gemini-3.5-flash-lite}
+      WIKIPULSE_GEMINI_MAX_PER_DAY: ${WIKIPULSE_GEMINI_MAX_PER_DAY:-200}
+    volumes:
+      - hf-cache:/opt/wikipulse/hf
+    depends_on:
+      postgres:
+        condition: service_healthy
+      radar:
+        condition: service_started
+    restart: unless-stopped
+
   liftwing:
     image: wikipulse-pipeline:dev
     container_name: wikipulse-liftwing
@@ -264,8 +289,12 @@ services:
       # container that reads the lake must mount it at the same place (D-028).
       WIKIPULSE_LAKE_DIR: /opt/wikipulse/data/lake
       WIKIPULSE_CONTACT: ${WIKIPULSE_CONTACT:-https://github.com/jinam-shah/wikipulse/issues}
+      # Phase 9: Gemini key from .env (git-ignored); empty means "no AI text, use fallbacks".
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      WIKIPULSE_GEMINI_MODEL: ${WIKIPULSE_GEMINI_MODEL:-gemini-3.5-flash-lite}
     volumes:
       - .:/app
+      - hf-cache:/opt/wikipulse/hf
       # The lake (SQLite catalog, DuckDB file, Parquet) lives in a Docker volume rather
       # than on the Windows bind mount, where SQLite/DuckDB file locking is unreliable.
       - lake-data:/opt/wikipulse/data
@@ -373,3 +402,4 @@ volumes:
   prometheus-data:
   lake-data:
   liftwing-state:
+  hf-cache:

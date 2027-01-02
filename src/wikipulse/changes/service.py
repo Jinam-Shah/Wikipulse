@@ -31,7 +31,7 @@ def _period(hours: float) -> str:
     if hours % 24 == 0:
         days = int(hours // 24)
         return "in the last day" if days == 1 else f"in the last {days} days"
-    return f"in the last {hours:g} hours"
+    return f"in the last {round(hours, 1):g} hours"  # 3.91667 -> "3.9 hours"
 
 
 def find_page(conn: psycopg.Connection, wiki: str, page: str | int):

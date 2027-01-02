@@ -203,9 +203,13 @@ def prune_baselines(conn: psycopg.Connection, older_than: datetime) -> int:
 
 
 def reset(conn: psycopg.Connection) -> None:
-    """Forget all radar state and trends (for --rebuild)."""
+    """Forget all radar state and trends (for --rebuild), and what was derived from the
+    trends: AI explanations and story clusters (Phase 9)."""
     with conn.transaction():
-        conn.execute("TRUNCATE trend_windows, trends, page_baselines, radar_state")
+        conn.execute(
+            "TRUNCATE trend_explanations, cluster_members, clusters, trend_windows, trends, "
+            "page_baselines, radar_state"
+        )
 
 
 def pageviews_project(wiki: str) -> str | None:

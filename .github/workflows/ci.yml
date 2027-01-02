@@ -46,6 +46,27 @@ jobs:
       - name: Notebook runs, is idempotent, labels match Python
         run: pytest -m spark
 
+  story-clusters:
+    name: Story clusters with the real embedding model
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-all-MiniLM-L6-v2
+      - name: Install (CPU-only PyTorch first, to keep it small)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,ai]"
+      - name: all-MiniLM-L6-v2 groups real page titles into stories
+        run: pytest -m ai
+
   compose-smoke:
     name: Docker compose smoke test
     runs-on: ubuntu-latest
@@ -79,6 +100,8 @@ jobs:
           python -m wikipulse.lake dbt source freshness
           python -m wikipulse.radar --once --no-pageviews --no-metrics-server
           python -m wikipulse.wars
+          python -m wikipulse.ai explain   # no GEMINI_API_KEY in CI: logs that it skips
+          python -m wikipulse.ai show
           WIKIPULSE_WIKIS=samplewiki python -m wikipulse.ml.train --label-window-hours 2
           python -m wikipulse.ml.score --once --no-metrics-server
       - name: Postgres has both databases
