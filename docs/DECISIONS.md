@@ -687,3 +687,55 @@ Newest at the bottom. Format: `D-<number> (<date>, Phase <n>)`.
   0.30 %, and the remaining matches checked by hand are ordinary words or article names that
   happen to be usernames; 0 of 23 real trends had a username in the material. Unit tests use
   the real summaries.
+
+## D-046 (2027-01-02, Phase 9 follow-up) - Fixes from the first real Gemini run
+
+- The owner's run (7 explanations, 1 story) was good, with two issues: 3 of 7 replies wrote
+  the source ids into the prose ("... [S2, S3]", "Sources S1, S2, S3"), and the story title
+  named a category ("Iranian Politicians and Diplomats") rather than the event.
+- **Fixes:** ids are stripped from the text (the cited sources are already stored and shown
+  with links), with the real replies as test cases; the title prompt now includes each page's
+  first lead sentence and asks for the shared *event*.
+
+## D-047 (2027-01-02, Phase 10) - API: FastAPI, sync handlers on a psycopg pool, published OpenAPI
+
+- **FastAPI** (spec Part F) with Pydantic response models, so validation and the OpenAPI
+  docs (`/docs`, `/openapi.json`) come from one place. The schema is also committed as
+  `docs/openapi.json`, and a unit test fails when it is stale.
+- **Sync handlers + `psycopg_pool`** rather than async: the rest of the codebase (queries,
+  What Changed, the edit war timeline) is synchronous psycopg, and FastAPI runs sync
+  handlers in a thread pool. Measured on real data, p50 is about 5 ms per request
+  (METRICS.md), so async would add complexity without a visible gain.
+- **Event time:** "last 24 hours" means 24 hours before the newest stored edit, like the
+  radar and stories, so a replayed or paused stream still shows its latest activity;
+  responses include `as_of`.
+- **Versioned paths** (`/v1/...`), attribution (CC BY-SA 4.0) in every data response,
+  `Cache-Control` on the widget endpoint, CORS open for **GET only** (public data, no
+  cookies), Prometheus metrics at `/metrics`, and `/healthz` for the host.
+- **Responsible use:** the high-risk feed and page views show risk scores **without
+  usernames**, with a label saying it is an automated estimate, so a score never sits next
+  to a person's name. Edit war timelines keep usernames as Wikipedia shows them (D-040),
+  with a note that they describe edit patterns, not people.
+
+## D-048 (2027-01-02, Phase 10) - Access: anonymous, API keys, and a service token; in-memory limits
+
+- **Who can call what:** the public endpoints are open (the website and the embeddable
+  widget need them without sign-up) at 60 requests/min per IP. An **API key**
+  (`X-API-Key`, default 600/min) raises the limit and identifies usage; keys are 256-bit
+  random strings stored only as SHA-256 hashes, shown once, revocable, at most 5 per
+  account. `/v1/me/*` acts for a signed-in user and accepts only the web app's server,
+  which sends a shared **service token** plus the Auth.js user id: browsers never hold the
+  token, and the API never handles passwords or sessions.
+- **Rate limiting:** a token bucket per caller (burst up to the limit, then limit/min),
+  returning `429` with `Retry-After`, plus `X-RateLimit-Limit/Remaining` on every response.
+  It is kept **in process memory**: right for one instance (the free hosting plan runs
+  one); several instances would need a shared store such as Redis. Behind a proxy the
+  client IP comes from `X-Forwarded-For` only when `WIKIPULSE_API_TRUST_PROXY=1`, so the
+  header can't be spoofed to dodge the limit otherwise.
+- **Accounts schema:** migration 0007 creates the tables exactly as Auth.js's Postgres
+  adapter expects (`users`, `accounts`, `sessions`, `verification_token`), plus
+  `password_hash` for email + password sign-in, so the Next.js app (Phase 11) plugs in
+  without another migration. Watchlists, preferences (validated time zone, quiet hours as a
+  pair, 1-60 alerts/hour), push subscriptions and the notification log (Phase 12) hang off
+  `users` with `ON DELETE CASCADE`, so **deleting an account removes everything**;
+  `/v1/me/export` returns everything stored about the user (spec D1).

@@ -4,13 +4,15 @@
 spots breaking news from sudden edit spikes, explains in plain English what changed and why,
 detects edit wars and likely vandalism, and alerts users when a topic they follow starts moving.
 
-> **Status:** Phases 0-9 done. Live Wikipedia edits stream through Kafka into Postgres;
+> **Status:** Phases 0-10 done. Live Wikipedia edits stream through Kafka into Postgres;
 > the **Breaking News Radar** flags spikes (with a measured lead time on real news), every
 > edit gets a **Vandalism Risk Score** (compared with Wikimedia's Lift Wing), the
 > **Edit War Detector** finds back-and-forth reverts, **What Changed** summarizes a page's
 > recent edits from the real diff, **AI Trend Explanations** say why a page is trending (with
-> sources), and **Story Clusters** group trending pages about the same story. Underneath: an
-> hourly Airflow lakehouse (Iceberg + dbt) and a Delta Lake notebook for Databricks.
+> sources), and **Story Clusters** group trending pages about the same story. A **FastAPI**
+> backend serves all of it as a public REST API with keys, rate limits and OpenAPI docs.
+> Underneath: an hourly Airflow lakehouse (Iceberg + dbt) and a Delta Lake notebook for
+> Databricks.
 
 ## Architecture
 
@@ -283,6 +285,36 @@ On Windows run these in the dev container (`docker compose run --rm dev python -
 wikipulse.ai ...`). In the pipeline the `ai` service does both every 10 minutes, with a
 hard daily cap on Gemini requests (`WIKIPULSE_GEMINI_MAX_PER_DAY`, default 200).
 
+### The API (Phase 10)
+
+A FastAPI service serves everything above as a read-only public API, plus the endpoints
+the web app will use for signed-in users. Start it and open the interactive docs:
+
+```bash
+docker compose --profile pipeline up -d api      # or: python -m wikipulse.api serve
+```
+
+Then browse <http://localhost:8000/docs>. The schema is also committed as
+[`docs/openapi.json`](docs/openapi.json).
+
+| Endpoint | What it returns |
+|---|---|
+| `GET /v1/trends`, `/v1/trends/{id}` | Trends (newest or strongest), with AI explanation, sources, story and 5-minute timeline |
+| `GET /v1/stories`, `/v1/stories/{id}` | Story clusters and their pages |
+| `GET /v1/edit-wars`, `/v1/edit-wars/{id}` | Edit wars by score, with the revert timeline |
+| `GET /v1/edits/high-risk` | Newest edits above the vandalism model's threshold (automated estimates, no usernames) |
+| `GET /v1/pages/{wiki}/{title}` | One page: activity, recent edits, trends, edit wars, summary |
+| `GET /v1/pages/{wiki}/{title}/what-changed` | What Changed summary from the real diff |
+| `GET /v1/stats/live` | Edits per minute, bot and anonymous share, new pages |
+| `GET /v1/widget/trending` | Small "Trending now" list for the embeddable widget |
+| `/v1/me/...` | Watchlist, preferences, API keys, data export, account deletion (web app server only) |
+
+No key is needed: anonymous callers get 60 requests/minute per IP. For more, create a key
+(`docker compose run --rm dev python -m wikipulse.api keys create --name my-site`) and send
+it as `X-API-Key`. Responses carry `X-RateLimit-Limit` and `X-RateLimit-Remaining`, and a
+`429` carries `Retry-After`. Please show the attribution and link to the article wherever
+you display the data.
+
 ### Delta Lake on Databricks Free Edition (Phase 7)
 
 [`databricks/wikipulse_delta_lakehouse.py`](databricks/wikipulse_delta_lakehouse.py) is a
@@ -355,6 +387,7 @@ docker compose run --rm dev pytest -m ai    # story clustering with the real emb
 - [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md) - every Wikimedia endpoint, its limits, and how we follow the rules
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) - design decisions and why
 - [`METRICS.md`](METRICS.md) - measured numbers only, with date, environment and command
+- [`docs/openapi.json`](docs/openapi.json) - the API schema (interactive docs at `/docs` when the API runs)
 - [`docs/LEAD_TIME.md`](docs/LEAD_TIME.md) - how early the radar flags real news events
 - [dbt docs](https://jinam-shah.github.io/Wikipulse/) - models, columns, tests and lineage
 
@@ -372,7 +405,7 @@ docker compose run --rm dev pytest -m ai    # story clustering with the real emb
 | 7 | Databricks / Delta Lake notebook | Done (Databricks run: see docs/DATABRICKS.md) |
 | 8 | Edit War Detector, What Changed | Done |
 | 9 | AI explanations, Story Clusters | Done |
-| 10 | FastAPI backend + public API | |
+| 10 | FastAPI backend + public API | Done |
 | 11 | Next.js frontend | |
 | 12 | Alerts and Daily Pulse | |
 | 13 | Hosted mode, deployment, final README | |
@@ -400,6 +433,8 @@ docker compose run --rm dev pytest -m ai    # story clustering with the real emb
   (see [D-007](docs/DECISIONS.md)).
 - The published dbt docs are built on synthetic data in CI, because GitHub Actions has no
   access to your local stream; the models and tests are identical.
+- API rate limits live in the API process's memory, so they reset on restart and would not
+  be shared across several instances (fine for one instance; see D-048).
 - Data-quality failures show in Airflow and the `data_quality_checks` table; email/push
   alerts arrive in Phase 12.
 - If the producer is down for longer than Wikimedia's stream history, the missed edits

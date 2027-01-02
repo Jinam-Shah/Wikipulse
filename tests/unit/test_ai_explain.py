@@ -106,6 +106,22 @@ def test_validate_keeps_cited_sources_only():
     assert [s.id for s in e.sources] == ["S1", "S3"]
 
 
+def test_source_ids_are_stripped_from_the_prose():
+    # Real Gemini replies (2027-01-02) ended like this.
+    real = [
+        ("They updated it for the new year. [S2, S3]", "They updated it for the new year."),
+        (
+            "Editors are adding causes of death. Sources S2, S3",
+            "Editors are adding causes of death.",
+        ),
+        ("He was killed in the strikes. Sources S1, S2, S3", "He was killed in the strikes."),
+        ("The storm hit land (S1).", "The storm hit land."),
+        ("Season 2 started; S1 and S3 agree.", "Season 2 started; S1 and S3 agree."),
+    ]
+    for raw, clean in real:
+        assert validate({"explanation": raw}, sources()).text == clean
+
+
 def test_validate_infers_unclear_and_defaults_to_all_sources():
     e = validate({"explanation": "Unclear from the edits; they fixed formatting."}, sources())
     assert e.verdict == "unclear" and len(e.sources) == 3

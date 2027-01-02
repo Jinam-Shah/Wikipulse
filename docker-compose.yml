@@ -249,6 +249,24 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  api:
+    image: wikipulse-pipeline:dev
+    container_name: wikipulse-api
+    profiles: ["pipeline"]
+    # Phase 10: the public REST API + the endpoints the web app uses (docs at /docs).
+    command: ["python", "-m", "wikipulse.api", "serve", "--port", "8000"]
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      WIKIPULSE_DATABASE_URL: postgresql://${POSTGRES_USER:-wikipulse}:${POSTGRES_PASSWORD:-wikipulse}@postgres:5432/${POSTGRES_DB:-wikipulse}
+      WIKIPULSE_CONTACT: ${WIKIPULSE_CONTACT:-https://github.com/jinam-shah/wikipulse/issues}
+      WIKIPULSE_API_SERVICE_TOKEN: ${WIKIPULSE_API_SERVICE_TOKEN:-}
+      WIKIPULSE_API_ANON_LIMIT: ${WIKIPULSE_API_ANON_LIMIT:-60}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
   prometheus:
     image: prom/prometheus:${PROMETHEUS_VERSION:-v3.16.0}
     container_name: wikipulse-prometheus

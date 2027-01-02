@@ -48,6 +48,15 @@ class Settings:
     gemini_rpm: int = 10
     gemini_max_per_day: int = 200
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    # --- API (Phase 10) ---
+    # Shared secret the web app's server sends to act for a signed-in user (/v1/me).
+    api_service_token: str = field(default="", repr=False)
+    api_anon_limit: int = 60  # requests per minute per IP without a key
+    api_service_limit: int = 3000  # requests per minute for the web app's server
+    api_trust_proxy: bool = False  # take the client IP from X-Forwarded-For (Render, etc.)
+    api_pool_size: int = 10
+    api_port: int = 8000
+    app_url: str = ""  # public URL of the web app (links in the widget)
 
     @property
     def user_agent(self) -> str:
@@ -86,4 +95,11 @@ def load_settings() -> Settings:
         gemini_rpm=int(env("WIKIPULSE_GEMINI_RPM", "10")),
         gemini_max_per_day=int(env("WIKIPULSE_GEMINI_MAX_PER_DAY", "200")),
         embedding_model=env("WIKIPULSE_EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
+        api_service_token=env("WIKIPULSE_API_SERVICE_TOKEN", ""),
+        api_anon_limit=int(env("WIKIPULSE_API_ANON_LIMIT", "60")),
+        api_service_limit=int(env("WIKIPULSE_API_SERVICE_LIMIT", "3000")),
+        api_trust_proxy=env("WIKIPULSE_API_TRUST_PROXY", "0").lower() in ("1", "true", "yes"),
+        api_pool_size=int(env("WIKIPULSE_API_POOL_SIZE", "10")),
+        api_port=int(env("WIKIPULSE_API_PORT", "8000")),
+        app_url=env("WIKIPULSE_APP_URL", ""),
     )
