@@ -1,0 +1,4144 @@
+{
+  "components": {
+    "schemas": {
+      "ApiKeyIn": {
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ApiKeyIn",
+        "type": "object"
+      },
+      "ApiKeyInfo": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "key_id": {
+            "title": "Key Id",
+            "type": "integer"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          },
+          "rate_limit_per_minute": {
+            "title": "Rate Limit Per Minute",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key_id",
+          "name",
+          "prefix",
+          "rate_limit_per_minute",
+          "created_at",
+          "last_used_at"
+        ],
+        "title": "ApiKeyInfo",
+        "type": "object"
+      },
+      "EditWarDetail": {
+        "properties": {
+          "attribution": {
+            "default": "Data from Wikipedia and the Wikimedia Foundation. Wikipedia text is available under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "editors_involved": {
+            "title": "Editors Involved",
+            "type": "integer"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "last_revert_at": {
+            "format": "date-time",
+            "title": "Last Revert At",
+            "type": "string"
+          },
+          "mutual_pairs": {
+            "title": "Mutual Pairs",
+            "type": "integer"
+          },
+          "note": {
+            "default": "Describes edit patterns on the page, not the people involved.",
+            "title": "Note",
+            "type": "string"
+          },
+          "page_id": {
+            "title": "Page Id",
+            "type": "integer"
+          },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "revert_count": {
+            "title": "Revert Count",
+            "type": "integer"
+          },
+          "score": {
+            "description": "0-100; higher means a fiercer back-and-forth",
+            "title": "Score",
+            "type": "number"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineEvent"
+            },
+            "title": "Timeline",
+            "type": "array"
+          },
+          "war_id": {
+            "title": "War Id",
+            "type": "integer"
+          },
+          "wiki": {
+            "title": "Wiki",
+            "type": "string"
+          }
+        },
+        "required": [
+          "war_id",
+          "wiki",
+          "page_id",
+          "page_title",
+          "page_url",
+          "status",
+          "started_at",
+          "last_revert_at",
+          "ended_at",
+          "revert_count",
+          "editors_involved",
+          "mutual_pairs",
+          "score",
+          "timeline"
+        ],
+        "title": "EditWarDetail",
+        "type": "object"
+      },
+      "EditWarList": {
+        "properties": {
+          "attribution": {
+            "default": "Data from Wikipedia and the Wikimedia Foundation. Wikipedia text is available under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "wars": {
+            "items": {
+              "$ref": "#/components/schemas/EditWarSummary"
+            },
+            "title": "Wars",
+            "type": "array"
+          }
+        },
+        "required": [
+          "wars"
+        ],
+        "title": "EditWarList",
+        "type": "object"
+      },
+      "EditWarSummary": {
+        "properties": {
+          "editors_involved": {
+            "title": "Editors Involved",
+            "type": "integer"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "last_revert_at": {
+            "format": "date-time",
+            "title": "Last Revert At",
+            "type": "string"
+          },
+          "mutual_pairs": {
+            "title": "Mutual Pairs",
+            "type": "integer"
+          },
+          "page_id": {
+            "title": "Page Id",
+            "type": "integer"
+          },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "revert_count": {
+            "title": "Revert Count",
+            "type": "integer"
+          },
+          "score": {
+            "description": "0-100; higher means a fiercer back-and-forth",
+            "title": "Score",
+            "type": "number"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "war_id": {
+            "title": "War Id",
+            "type": "integer"
+          },
+          "wiki": {
+            "title": "Wiki",
+            "type": "string"
+          }
+        },
+        "required": [
+          "war_id",
+          "wiki",
+          "page_id",
+          "page_title",
+          "page_url",
+          "status",
+          "started_at",
+          "last_revert_at",
+          "ended_at",
+          "revert_count",
+          "editors_involved",
+          "mutual_pairs",
+          "score"
+        ],
+        "title": "EditWarSummary",
+        "type": "object"
+      },
+      "Explanation": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "label": {
+            "default": "AI-generated from Wikipedia sources",
+            "title": "Label",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "explained",
+              "unclear"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "verdict",
+          "sources",
+          "model",
+          "created_at"
+        ],
+        "title": "Explanation",
+        "type": "object"
+      },
+      "ExplanationShort": {
+        "properties": {
+          "label": {
+            "default": "AI-generated from Wikipedia sources",
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "explained",
+              "unclear"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "verdict"
+        ],
+        "title": "ExplanationShort",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Health": {
+        "properties": {
+          "database": {
+            "title": "Database",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stream_head": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Time of the newest edit stored",
+            "title": "Stream Head"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "database",
+          "version"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
+      "LiveStats": {
+        "properties": {
+          "anon_share": {
+            "description": "Share of edits by anonymous/temporary accounts",
+            "title": "Anon Share",
+            "type": "number"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End of the newest complete minute",
+            "title": "As Of"
+          },
+          "attribution": {
+            "default": "Data from Wikipedia and the Wikimedia Foundation. Wikipedia text is available under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "bot_share": {
+            "description": "Share of edits made by bots (0-1)",
+            "title": "Bot Share",
+            "type": "number"
+          },
+          "edits_per_minute": {
+            "title": "Edits Per Minute",
+            "type": "number"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "new_pages_per_minute": {
+            "title": "New Pages Per Minute",
+            "type": "number"
+          },
+          "reverts_per_minute": {
+            "title": "Reverts Per Minute",
+            "type": "number"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/MinutePoint"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "wiki": {
+            "title": "Wiki",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wiki",
+          "as_of",
+          "minutes",
+          "edits_per_minute",
+          "bot_share",
+          "anon_share",
+          "new_pages_per_minute",
+          "reverts_per_minute",
+          "series"
+        ],
+        "title": "LiveStats",
+        "type": "object"
+      },
+      "MinutePoint": {
+        "properties": {
+          "anon_edits": {
+            "title": "Anon Edits",
+            "type": "integer"
+          },
+          "bot_edits": {
+            "title": "Bot Edits",
+            "type": "integer"
+          },
+          "edits": {
+            "title": "Edits",
+            "type": "integer"
+          },
+          "minute": {
+            "format": "date-time",
+            "title": "Minute",
+            "type": "string"
+          },
+          "new_pages": {
+            "title": "New Pages",
+            "type": "integer"
+          },
+          "reverts": {
+            "title": "Reverts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minute",
+          "edits",
+          "bot_edits",
+          "anon_edits",
+          "new_pages",
+          "reverts"
+        ],
+        "title": "MinutePoint",
+        "type": "object"
+      },
+      "NewApiKey": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "key": {
+            "description": "Shown once. Send it as the X-API-Key header.",
+            "title": "Key",
+            "type": "string"
+          },
+          "key_id": {
+            "title": "Key Id",
+            "type": "integer"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          },
+          "rate_limit_per_minute": {
+            "title": "Rate Limit Per Minute",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key_id",
+          "name",
+          "prefix",
+          "rate_limit_per_minute",
+          "created_at",
+          "last_used_at",
+          "key"
+        ],
+        "title": "NewApiKey",
+        "type": "object"
+      },
+      "PagePoint": {
+        "properties": {
+          "distinct_editors": {
+            "title": "Distinct Editors",
+            "type": "integer"
+          },
+          "edits": {
+            "title": "Edits",
+            "type": "integer"
+          },
+          "reverts": {
+            "title": "Reverts",
+            "type": "integer"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "window_start",
+          "edits",
+          "distinct_editors",
+          "reverts"
+        ],
+        "title": "PagePoint",
+        "type": "object"
+      },
+      "PageView": {
+        "properties": {
+          "activity": {
+            "items": {
+              "$ref": "#/components/schemas/PagePoint"
+            },
+            "title": "Activity",
+            "type": "array"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "attribution": {
+            "default": "Data from Wikipedia and the Wikimedia Foundation. Wikipedia text is available under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "edit_wars": {
+            "items": {
+              "$ref": "#/components/schemas/EditWarSummary"
+            },
+            "title": "Edit Wars",
+            "type": "array"
+          },
+          "editors_24h": {
+            "title": "Editors 24H",
+            "type": "integer"
+          },
+          "edits_24h": {
+            "title": "Edits 24H",
+            "type": "integer"
+          },
+          "extract": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extract"
+          },
+          "page_id": {
+            "title": "Page Id",
+            "type": "integer"
+          },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "recent_edits": {
+            "items": {
+              "$ref": "#/components/schemas/RecentEdit"
+            },
+            "title": "Recent Edits",
+            "type": "array"
+          },
+          "reverts_24h": {
+            "title": "Reverts 24H",
+            "type": "integer"
+          },
+          "trends": {
+            "items": {
+              "$ref": "#/components/schemas/TrendSummary"
+            },
+            "title": "Trends",
+            "type": "array"
+          },
+          "wiki": {
+            "title": "Wiki",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wiki",
+          "page_id",
+          "page_title",
+          "page_url",
+          "description",
+          "extract",
+          "as_of",
+          "edits_24h",
+          "editors_24h",
+          "reverts_24h",
+          "activity",
+          "recent_edits",
+          "trends",
+          "edit_wars"
+        ],
+        "title": "PageView",
+        "type": "object"
+      },
+      "Preferences": {
+        "properties": {
+          "digest_enabled": {
+            "default": true,
+            "title": "Digest Enabled",
+            "type": "boolean"
+          },
+          "digest_time": {
+            "default": "08:00:00",
+            "format": "time",
+            "title": "Digest Time",
+            "type": "string"
+          },
+          "email_alerts": {
+            "default": true,
+            "title": "Email Alerts",
+            "type": "boolean"
+          },
+          "max_alerts_per_hour": {
+            "default": 5,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Max Alerts Per Hour",
+            "type": "integer"
+          },
+          "push_alerts": {
+            "default": false,
+            "title": "Push Alerts",
+            "type": "boolean"
+          },
+          "quiet_hours_end": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiet Hours End"
+          },
+          "quiet_hours_start": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiet Hours Start"
+          },
+          "sensitivity": {
+            "default": "big",
+            "enum": [
+              "big",
+              "notable"
+            ],
+            "title": "Sensitivity",
+            "type": "string"
+          },
+          "time_zone": {
+            "default": "UTC",
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "title": "Preferences",
+        "type": "object"
+      },
+      "Problem": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
+      "RecentEdit": {
+        "properties": {
+          "bytes_delta": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes Delta"
+          },
+          "diff_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff Url"
+          },
+          "is_revert": {
+            "title": "Is Revert",
+            "type": "boolean"
+          },
+          "revision_id": {
+            "title": "Revision Id",
+            "type": "integer"
+          },
+          "risk_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Score"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision_id",
+          "ts",
+          "bytes_delta",
+          "is_revert",
+          "risk_score",
+          "diff_url"
+        ],
+        "title": "RecentEdit",
+        "type": "object"
+      },
+      "RiskyEdit": {
+        "properties": {
+          "bytes_delta": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes Delta"
+          },
+          "diff_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff Url"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "revision_id": {
+            "title": "Revision Id",
+            "type": "integer"
+          },
+          "risk_score": {
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          },
+          "wiki": {
+            "title": "Wiki",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision_id",
+          "wiki",
+          "page_title",
+          "page_url",
+          "ts",
+          "bytes_delta",
+          "risk_score",
+          "model_version",
+          "diff_url"
+        ],
+        "title": "RiskyEdit",
+        "type": "object"
+      },
+      "RiskyEditList": {
+        "properties": {
+          "attribution": {
+            "default": "Data from Wikipedia and the Wikimedia Foundation. Wikipedia text is available under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/RiskyEdit"
+            },
+            "title": "Edits",
+            "type": "array"
+          },
+          "label": {
+            "default": "Automated estimate of the chance an edit gets reverted. It is a probability, not an accusation, and says nothing about the person who made the edit.",
+            "title": "Label",
+            "type": "string"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          }
+        },
+        "required": [
+          "threshold",
+          "edits"
+        ],
+        "title": "RiskyEditList",
+        "type": "object"
+      },
+      "Source": {
+        "properties": {
+          "excerpt": {
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "url",
+          "excerpt"
+        ],
+        "title": "Source",
+        "type": "object"
+      },
+      "Story": {
+        "properties": {
+          "cluster_id": {
+            "title": "Cluster Id",
+            "type": "integer"
+          },
+          "cohesion": {
+            "title": "Cohesion",
+            "type": "number"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/StoryPage"
+            },
+            "title": "Pages",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "title_source": {
+            "enum": [
+              "AI-generated",
+              "automatic"
+            ],
+            "title": "Title Source",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cluster_id",
+          "title",
+          "title_source",
+          "status",
+          "cohesion",
+          "updated_at",
+          "pages"
+        ],
+        "title": "Story",
+        "type": "object"
+      },
+      "StoryDetail": {
+        "properties": {
+          "attribution": {
+            "default": "Data from Wikipedia and the Wikimedia Foundation. Wikipedia text is available under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "cluster_id": {
+            "title": "Cluster Id",
+            "type": "integer"
+          },
+          "cohesion": {
+            "title": "Cohesion",
+            "type": "number"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/StoryPage"
+            },
+            "title": "Pages",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "title_source": {
+            "enum": [
+              "AI-generated",
+              "automatic"
+            ],
+            "title": "Title Source",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cluster_id",
+          "title",
+          "title_source",
+          "status",
+          "cohesion",
+          "updated_at",
+          "pages"
+        ],
+        "title": "StoryDetail",
+        "type": "object"
+      },
+      "StoryList": {
+        "properties": {
+          "attribution": {
+            "default": "Data from Wikipedia and the Wikimedia Foundation. Wikipedia text is available under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "stories": {
+            "items": {
+              "$ref": "#/components/schemas/Story"
+            },
+            "title": "Stories",
+            "type": "array"
+          }
+        },
+        "required": [
+          "stories"
+        ],
+        "title": "StoryList",
+        "type": "object"
+      },
+      "StoryPage": {
+        "properties": {
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplanationShort"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "similarity": {
+            "title": "Similarity",
+            "type": "number"
+          },
+          "trend_id": {
+            "title": "Trend Id",
+            "type": "integer"
+          },
+          "wiki": {
+            "title": "Wiki",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trend_id",
+          "wiki",
+          "page_title",
+          "page_url",
+          "similarity"
+        ],
+        "title": "StoryPage",
+        "type": "object"
+      },
+      "StoryRef": {
+        "properties": {
+          "cluster_id": {
+            "title": "Cluster Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cluster_id",
+          "title"
+        ],
+        "title": "StoryRef",
+        "type": "object"
+      },
+      "TimelineEvent": {
+        "properties": {
+          "diff_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff Url"
+          },
+          "reverted": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reverted",
+            "type": "array"
+          },
+          "reverted_bytes": {
+            "title": "Reverted Bytes",
+            "type": "integer"
+          },
+          "reverter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reverter"
+          },
+          "revision_id": {
+            "title": "Revision Id",
+            "type": "integer"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ts",
+          "reverter",
+          "reverted",
+          "reverted_bytes",
+          "revision_id",
+          "diff_url"
+        ],
+        "title": "TimelineEvent",
+        "type": "object"
+      },
+      "TrendDetail": {
+        "properties": {
+          "attribution": {
+            "default": "Data from Wikipedia and the Wikimedia Foundation. Wikipedia text is available under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "distinct_editors": {
+            "description": "Most distinct editors in one 5-minute window",
+            "title": "Distinct Editors",
+            "type": "integer"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page_id": {
+            "title": "Page Id",
+            "type": "integer"
+          },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "peak_at": {
+            "format": "date-time",
+            "title": "Peak At",
+            "type": "string"
+          },
+          "peak_zscore": {
+            "title": "Peak Zscore",
+            "type": "number"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "story": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoryRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_edits": {
+            "title": "Total Edits",
+            "type": "integer"
+          },
+          "trend_id": {
+            "title": "Trend Id",
+            "type": "integer"
+          },
+          "views_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Views Ratio"
+          },
+          "views_status": {
+            "description": "pending | confirmed | not_confirmed | unavailable",
+            "title": "Views Status",
+            "type": "string"
+          },
+          "wiki": {
+            "title": "Wiki",
+            "type": "string"
+          },
+          "windows": {
+            "items": {
+              "$ref": "#/components/schemas/TrendWindow"
+            },
+            "title": "Windows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "trend_id",
+          "wiki",
+          "page_id",
+          "page_title",
+          "page_url",
+          "status",
+          "started_at",
+          "peak_at",
+          "ended_at",
+          "peak_zscore",
+          "total_edits",
+          "distinct_editors",
+          "views_status",
+          "views_ratio",
+          "story",
+          "explanation",
+          "windows"
+        ],
+        "title": "TrendDetail",
+        "type": "object"
+      },
+      "TrendList": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "attribution": {
+            "default": "Data from Wikipedia and the Wikimedia Foundation. Wikipedia text is available under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "trends": {
+            "items": {
+              "$ref": "#/components/schemas/TrendSummary"
+            },
+            "title": "Trends",
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of",
+          "trends"
+        ],
+        "title": "TrendList",
+        "type": "object"
+      },
+      "TrendSummary": {
+        "properties": {
+          "distinct_editors": {
+            "description": "Most distinct editors in one 5-minute window",
+            "title": "Distinct Editors",
+            "type": "integer"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplanationShort"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page_id": {
+            "title": "Page Id",
+            "type": "integer"
+          },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "peak_at": {
+            "format": "date-time",
+            "title": "Peak At",
+            "type": "string"
+          },
+          "peak_zscore": {
+            "title": "Peak Zscore",
+            "type": "number"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "story": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoryRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_edits": {
+            "title": "Total Edits",
+            "type": "integer"
+          },
+          "trend_id": {
+            "title": "Trend Id",
+            "type": "integer"
+          },
+          "views_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Views Ratio"
+          },
+          "views_status": {
+            "description": "pending | confirmed | not_confirmed | unavailable",
+            "title": "Views Status",
+            "type": "string"
+          },
+          "wiki": {
+            "title": "Wiki",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trend_id",
+          "wiki",
+          "page_id",
+          "page_title",
+          "page_url",
+          "status",
+          "started_at",
+          "peak_at",
+          "ended_at",
+          "peak_zscore",
+          "total_edits",
+          "distinct_editors",
+          "views_status",
+          "views_ratio",
+          "story",
+          "explanation"
+        ],
+        "title": "TrendSummary",
+        "type": "object"
+      },
+      "TrendWindow": {
+        "properties": {
+          "distinct_editors": {
+            "title": "Distinct Editors",
+            "type": "integer"
+          },
+          "edits": {
+            "title": "Edits",
+            "type": "integer"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          },
+          "zscore": {
+            "title": "Zscore",
+            "type": "number"
+          }
+        },
+        "required": [
+          "window_start",
+          "edits",
+          "distinct_editors",
+          "zscore"
+        ],
+        "title": "TrendWindow",
+        "type": "object"
+      },
+      "User": {
+        "properties": {
+          "api_keys": {
+            "title": "Api Keys",
+            "type": "integer"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "watchlist_items": {
+            "title": "Watchlist Items",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "watchlist_items",
+          "api_keys"
+        ],
+        "title": "User",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WatchItem": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "integer"
+          },
+          "type": {
+            "enum": [
+              "page",
+              "keyword",
+              "category"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          },
+          "wiki": {
+            "default": "enwiki",
+            "pattern": "^[a-z][a-z0-9_]*wiki$",
+            "title": "Wiki",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "value",
+          "item_id",
+          "created_at"
+        ],
+        "title": "WatchItem",
+        "type": "object"
+      },
+      "WatchItemIn": {
+        "properties": {
+          "type": {
+            "enum": [
+              "page",
+              "keyword",
+              "category"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          },
+          "wiki": {
+            "default": "enwiki",
+            "pattern": "^[a-z][a-z0-9_]*wiki$",
+            "title": "Wiki",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "WatchItemIn",
+        "type": "object"
+      },
+      "WhatChanged": {
+        "properties": {
+          "attribution": {
+            "default": "Data from Wikipedia and the Wikimedia Foundation. Wikipedia text is available under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "cached": {
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "editors": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Editors"
+          },
+          "edits": {
+            "title": "Edits",
+            "type": "integer"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "key_changes": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Key Changes",
+            "type": "array"
+          },
+          "links": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Links",
+            "type": "object"
+          },
+          "page_id": {
+            "title": "Page Id",
+            "type": "integer"
+          },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
+          "sections": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "wiki": {
+            "title": "Wiki",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wiki",
+          "page_id",
+          "page_title",
+          "edits",
+          "summary",
+          "cached"
+        ],
+        "title": "WhatChanged",
+        "type": "object"
+      },
+      "Widget": {
+        "properties": {
+          "attribution": {
+            "default": "Data from Wikipedia and the Wikimedia Foundation. Wikipedia text is available under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WidgetItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "more_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "More Url"
+          },
+          "title": {
+            "default": "Trending on Wikipedia now",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Widget",
+        "type": "object"
+      },
+      "WidgetItem": {
+        "properties": {
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_title",
+          "page_url",
+          "started_at",
+          "explanation"
+        ],
+        "title": "WidgetItem",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "\nReal-time Wikipedia intelligence: trending pages (with AI explanations and their sources),\nstory clusters, edit wars, high-risk edits and What Changed summaries.\n\n**Access.** Public endpoints need no key: anonymous callers get a modest per-IP rate\nlimit. Send an API key in the `X-API-Key` header for a higher limit. Every response\ncarries `X-RateLimit-Limit` and `X-RateLimit-Remaining`; a `429` carries `Retry-After`.\n\n**Attribution.** Data comes from Wikipedia and the Wikimedia Foundation; Wikipedia text\nis available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).\nShow the attribution and link back to the article wherever you show this data.\n\n**Responsible use.** Risk scores are automated estimates, not accusations. Edit war data\ndescribes edit patterns on pages, not people. WikiPulse is independent and not\naffiliated with the Wikimedia Foundation.\n",
+    "license": {
+      "name": "Code: MIT. Data: CC BY-SA 4.0 (Wikipedia)"
+    },
+    "title": "WikiPulse API",
+    "version": "0.0.1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "health_healthz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/v1/edit-wars": {
+      "get": {
+        "operationId": "list_wars_v1_edit_wars_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "ended",
+                "all"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_score",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Min Score",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "score",
+              "enum": [
+                "score",
+                "recent"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "description": "e.g. enwiki",
+            "in": "query",
+            "name": "wiki",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z][a-z0-9_]*wiki$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "e.g. enwiki",
+              "title": "Wiki"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditWarList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Edit wars, fiercest or most recent first",
+        "tags": [
+          "edit wars"
+        ]
+      }
+    },
+    "/v1/edit-wars/{war_id}": {
+      "get": {
+        "operationId": "get_war_v1_edit_wars__war_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "war_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "War Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditWarDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "One edit war with its revert-by-revert timeline",
+        "tags": [
+          "edit wars"
+        ]
+      }
+    },
+    "/v1/edits/high-risk": {
+      "get": {
+        "operationId": "high_risk_v1_edits_high_risk_get",
+        "parameters": [
+          {
+            "description": "e.g. enwiki",
+            "in": "query",
+            "name": "wiki",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z][a-z0-9_]*wiki$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "e.g. enwiki",
+              "title": "Wiki"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hours",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "exclusiveMinimum": 0,
+              "maximum": 168,
+              "title": "Hours",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskyEditList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Newest edits scored above the model's threshold",
+        "tags": [
+          "edits"
+        ]
+      }
+    },
+    "/v1/me": {
+      "delete": {
+        "operationId": "delete_me_v1_me_delete",
+        "parameters": [
+          {
+            "description": "Auth.js user id (web app only)",
+            "in": "header",
+            "name": "x-user-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auth.js user id (web app only)",
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete the account and all its data",
+        "tags": [
+          "me"
+        ]
+      },
+      "get": {
+        "operationId": "get_me_v1_me_get",
+        "parameters": [
+          {
+            "description": "Auth.js user id (web app only)",
+            "in": "header",
+            "name": "x-user-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auth.js user id (web app only)",
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Me",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/api-keys": {
+      "get": {
+        "operationId": "list_keys_v1_me_api_keys_get",
+        "parameters": [
+          {
+            "description": "Auth.js user id (web app only)",
+            "in": "header",
+            "name": "x-user-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auth.js user id (web app only)",
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApiKeyInfo"
+                  },
+                  "title": "Response List Keys V1 Me Api Keys Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Keys",
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "create_key_v1_me_api_keys_post",
+        "parameters": [
+          {
+            "description": "Auth.js user id (web app only)",
+            "in": "header",
+            "name": "x-user-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auth.js user id (web app only)",
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewApiKey"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Key",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/api-keys/{key_id}": {
+      "delete": {
+        "operationId": "revoke_key_v1_me_api_keys__key_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "title": "Key Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Auth.js user id (web app only)",
+            "in": "header",
+            "name": "x-user-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auth.js user id (web app only)",
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Key",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/export": {
+      "get": {
+        "operationId": "export_v1_me_export_get",
+        "parameters": [
+          {
+            "description": "Auth.js user id (web app only)",
+            "in": "header",
+            "name": "x-user-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auth.js user id (web app only)",
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Everything stored about the user (data export)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/preferences": {
+      "get": {
+        "operationId": "get_prefs_v1_me_preferences_get",
+        "parameters": [
+          {
+            "description": "Auth.js user id (web app only)",
+            "in": "header",
+            "name": "x-user-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auth.js user id (web app only)",
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Prefs",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "put_prefs_v1_me_preferences_put",
+        "parameters": [
+          {
+            "description": "Auth.js user id (web app only)",
+            "in": "header",
+            "name": "x-user-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auth.js user id (web app only)",
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Prefs",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/watchlist": {
+      "get": {
+        "operationId": "get_watchlist_v1_me_watchlist_get",
+        "parameters": [
+          {
+            "description": "Auth.js user id (web app only)",
+            "in": "header",
+            "name": "x-user-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auth.js user id (web app only)",
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WatchItem"
+                  },
+                  "title": "Response Get Watchlist V1 Me Watchlist Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Watchlist",
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "add_watch_v1_me_watchlist_post",
+        "parameters": [
+          {
+            "description": "Auth.js user id (web app only)",
+            "in": "header",
+            "name": "x-user-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auth.js user id (web app only)",
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Watch",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/watchlist/{item_id}": {
+      "delete": {
+        "operationId": "delete_watch_v1_me_watchlist__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Auth.js user id (web app only)",
+            "in": "header",
+            "name": "x-user-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auth.js user id (web app only)",
+              "title": "X-User-Id"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Watch",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/pages/{wiki}/{title}": {
+      "get": {
+        "operationId": "get_page_v1_pages__wiki___title__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wiki",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_]*wiki$",
+              "title": "Wiki",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "title",
+            "required": true,
+            "schema": {
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "A page's activity, recent edits, trends and edit wars",
+        "tags": [
+          "pages"
+        ]
+      }
+    },
+    "/v1/pages/{wiki}/{title}/what-changed": {
+      "get": {
+        "operationId": "what_changed_v1_pages__wiki___title__what_changed_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wiki",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_]*wiki$",
+              "title": "Wiki",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "title",
+            "required": true,
+            "schema": {
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hours",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "exclusiveMinimum": 0,
+              "maximum": 168,
+              "title": "Hours",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatChanged"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Plain-English summary of a page's recent edits",
+        "tags": [
+          "pages"
+        ]
+      }
+    },
+    "/v1/stats/live": {
+      "get": {
+        "operationId": "live_v1_stats_live_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "wiki",
+            "required": false,
+            "schema": {
+              "default": "enwiki",
+              "pattern": "^[a-z][a-z0-9_]*wiki$",
+              "title": "Wiki",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "minutes",
+            "required": false,
+            "schema": {
+              "default": 60,
+              "maximum": 1440,
+              "minimum": 1,
+              "title": "Minutes",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveStats"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Edits per minute, bot and anonymous share, new pages",
+        "tags": [
+          "live"
+        ]
+      }
+    },
+    "/v1/stories": {
+      "get": {
+        "operationId": "list_stories_v1_stories_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "retired",
+                "all"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Story clusters (largest first)",
+        "tags": [
+          "stories"
+        ]
+      }
+    },
+    "/v1/stories/{cluster_id}": {
+      "get": {
+        "operationId": "get_story_v1_stories__cluster_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cluster_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Cluster Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Get Story",
+        "tags": [
+          "stories"
+        ]
+      }
+    },
+    "/v1/trends": {
+      "get": {
+        "operationId": "list_trends_v1_trends_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "open",
+                "ended",
+                "all"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Active within this many hours",
+            "in": "query",
+            "name": "hours",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "description": "Active within this many hours",
+              "exclusiveMinimum": 0,
+              "maximum": 168,
+              "title": "Hours",
+              "type": "number"
+            }
+          },
+          {
+            "description": "e.g. enwiki",
+            "in": "query",
+            "name": "wiki",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z][a-z0-9_]*wiki$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "e.g. enwiki",
+              "title": "Wiki"
+            }
+          },
+          {
+            "description": "Only trends confirmed by page views",
+            "in": "query",
+            "name": "confirmed_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Only trends confirmed by page views",
+              "title": "Confirmed Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "recent",
+              "enum": [
+                "recent",
+                "strength"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Trending pages, newest or strongest first",
+        "tags": [
+          "trends"
+        ]
+      }
+    },
+    "/v1/trends/{trend_id}": {
+      "get": {
+        "operationId": "get_trend_v1_trends__trend_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trend_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Trend Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "One trend: timeline, AI explanation with sources, story",
+        "tags": [
+          "trends"
+        ]
+      }
+    },
+    "/v1/widget/trending": {
+      "get": {
+        "operationId": "widget_v1_widget_trending_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "wiki",
+            "required": false,
+            "schema": {
+              "default": "enwiki",
+              "pattern": "^[a-z][a-z0-9_]*wiki$",
+              "title": "Wiki",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "maximum": 10,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Your API key (optional)",
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Your API key (optional)",
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Widget"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Small 'Trending now' list for the embeddable widget",
+        "tags": [
+          "live"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Breaking News Radar trends and AI explanations",
+      "name": "trends"
+    },
+    {
+      "description": "Trending pages grouped into stories",
+      "name": "stories"
+    },
+    {
+      "description": "Pages where editors keep reverting each other",
+      "name": "edit wars"
+    },
+    {
+      "description": "High-risk edit feed (automated estimates)",
+      "name": "edits"
+    },
+    {
+      "description": "Everything about one page, and What Changed",
+      "name": "pages"
+    },
+    {
+      "description": "Whole-wiki activity and the embeddable widget",
+      "name": "live"
+    },
+    {
+      "description": "Signed-in user; called by the web app's server only",
+      "name": "me"
+    },
+    {
+      "description": "Health and metrics",
+      "name": "system"
+    }
+  ]
+}

@@ -14,6 +14,7 @@ from wikipulse.ai.stories import (
     jaccard,
     match,
     overlap,
+    title_prompt,
 )
 
 
@@ -113,6 +114,16 @@ def test_ai_title_cleans_the_headline_and_reports_unrelated():
     assert purpose == "cluster_title" and "1. Storm Zed (Tropical cyclone)" in prompt
     assert ai_title(FakeLLM({"title": "", "related": False}), members) == TitleReply(
         None, False, [], "fake-llm"
+    )
+
+
+def test_title_prompt_includes_the_first_lead_sentence():
+    extract = "Ali Bagheri Kani was killed on 2 January 2027. He was a diplomat."
+    lead = Candidate(3, "enwiki", 3, "Ali Bagheri Kani", "Iranian diplomat", extract, 5.0)
+    prompt = title_prompt([lead, cand(4, "Saeed Jalili")])
+    assert prompt == (
+        "Trending pages:\n1. Ali Bagheri Kani (Iranian diplomat)\n"
+        "   Ali Bagheri Kani was killed on 2 January 2027.\n2. Saeed Jalili"
     )
 
 

@@ -177,12 +177,28 @@ def build_prompt(facts: TrendFacts, sources: list[Source]) -> str:
     return head + body
 
 
+_CITATION = re.compile(
+    r"\s*[\[(]?\s*(?:Sources?:?\s*)?S\d+(?:\s*(?:,|and|&)\s*S\d+)*\s*[\])]?\s*(?=[.;,]|$)",
+    re.IGNORECASE,
+)
+
+
+def strip_citations(text: str) -> str:
+    """Drop source ids the model wrote into the prose ('... [S2, S3]', 'Sources S1, S2'):
+    the cited sources are stored and shown separately, with links. (Seen on real replies.)"""
+    out = _CITATION.sub("", text).strip()
+    out = re.sub(r"\s+([.;,])", r"\1", out)
+    if out and out[-1] not in ".!?":
+        out += "."
+    return out
+
+
 def validate(data: dict, sources: list[Source]) -> Explanation:
     """Check the model's reply and keep only the sources it cited (all if it cited none)."""
     text = data.get("explanation")
     if not isinstance(text, str) or not text.strip():
         raise LLMError("reply has no explanation text")
-    text = re.sub(r"\s+", " ", text).strip()[:800]
+    text = strip_citations(re.sub(r"\s+", " ", text).strip())[:800]
     verdict = str(data.get("verdict", "")).lower().strip()
     if verdict not in ("explained", "unclear"):
         verdict = "unclear" if text.lower().startswith("unclear") else "explained"

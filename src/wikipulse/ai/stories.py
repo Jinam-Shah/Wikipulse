@@ -154,16 +154,19 @@ def fallback_title(members: list[Candidate]) -> str:
 
 TITLE_SYSTEM = """You name news stories from groups of Wikipedia pages that are trending at the same time.
 Rules:
-- Use ONLY the page titles and descriptions given. No outside knowledge, no guessing at events.
-- If the pages clearly share one story or topic, give a short neutral headline of at most 8 words naming it, with no trailing period, and set "related" to true.
+- Use ONLY the page titles, descriptions and lead sentences given. No outside knowledge, no guessing at events.
+- If the pages clearly share one story, give a short neutral headline of at most 8 words naming the event they share (what happened, if the lead sentences say), not just the category of pages. No trailing period. Set "related" to true.
 - If most pages share a story but a few clearly belong to a different topic, list those page numbers in "outliers" and name the story the rest share.
 - If they do not clearly share a story, set "related" to false and "title" to "".
 Reply with JSON only: {"title": "...", "related": true or false, "outliers": [page numbers]}"""
 
 
 def title_prompt(members: list[Candidate]) -> str:
-    lines = [f"{n}. {m.page_title}" + (f" ({m.description})" if m.description else "")
-             for n, m in enumerate(members, 1)]  # fmt: skip
+    lines = []
+    for n, m in enumerate(members, 1):
+        line = f"{n}. {m.page_title}" + (f" ({m.description})" if m.description else "")
+        lead = re.split(r"(?<=[.!?])\s+", (m.extract or "").strip())[0][:300]
+        lines.append(line + (f"\n   {lead}" if lead else ""))
     return "Trending pages:\n" + "\n".join(lines)
 
 

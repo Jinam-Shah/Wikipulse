@@ -30,3 +30,10 @@ scrape_configs:
         labels: { runs_in: container }
       - targets: ["host.docker.internal:9110"]
         labels: { runs_in: host }
+  - job_name: api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8000"]
+        labels: { runs_in: container }
+      - targets: ["host.docker.internal:8000"]
+        labels: { runs_in: host }

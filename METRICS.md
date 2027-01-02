@@ -291,10 +291,59 @@ processor), then `python -m wikipulse.radar --rebuild --since 2026-12-25T00:00:0
 | Dev image size with CPU PyTorch + sentence-transformers | 3.3 GB | `docker images wikipulse-dev:dev` |
 | Explanation material (dry run, 5 real trends) | 3 sources each (page summary, edit summaries, diff); prompt 2,022-4,272 characters; gathered in 0.7-2.5 s, or 52 s when an Action API 429 had to be waited out | `python -m wikipulse.ai explain --trend N --dry-run` |
 | Usernames in edit summaries sent to the model | before cleaning 4.63 % of 364,621 human edit summaries contain a username-like token; after cleaning 0.30 %, and the top 12 remaining matches are ordinary words or article names that are also usernames ("Design", "Eric Bedford"); **0 of 23 trends** had a username in the material built by `gather()` | `python scripts/check_username_scrub.py` (see D-045) |
-| Gemini explanations / titles (latency, tokens, "unclear" share) | **not measured yet**: no valid Gemini key in this environment. Run `python -m wikipulse.ai check` and `python -m wikipulse.ai explain --any-views` with your key; the numbers come from the `llm_calls` table | `select purpose, status, count(*), avg(latency_ms), avg(input_tokens), avg(output_tokens) from llm_calls group by 1, 2` |
+| Gemini explanations / titles | see "Real Gemini run" below | |
 
 Clustering thresholds were tuned on a hand-made list of real page titles (14 pages, 4 true
 stories), and the same list is a CI test against the real model (`pytest -m ai`).
+
+### Real Gemini run (2027-01-02, the owner's Windows PC, dev container, live local stream)
+
+Model `gemini-3.5-flash-lite`, free tier. Commands: `docker compose run --rm dev python -m
+wikipulse.ai explain --any-views`, then `... python -m wikipulse.ai stories`; numbers from
+`select purpose, status, count(*), avg(latency_ms), max(latency_ms), avg(input_tokens),
+avg(output_tokens) from llm_calls group by 1, 2`.
+
+| Metric | Value |
+|---|---|
+| Explanations written | **7 of 7 trends, 0 failed**, all verdict "explained" (37.9 s for the run, paced at 10 requests/min) |
+| Explanation latency | mean 4,284 ms, max 5,073 ms |
+| Explanation tokens | mean 891 input, 78 output |
+| Story titles | 1 story ("Saeed Jalili" + "Ali Bagheri Kani", cohesion 0.571), titled in 558 ms, 209 input / 21 output tokens |
+| Manual review of the 7 explanations | all neutral, no editor named, each matches its sources (e.g. "2027": edits about the new year arriving in some time zones, with reverts over whether it had begun). Two issues found and fixed in Phase 10: 3 of 7 replies wrote source ids into the prose ("[S2, S3]", now stripped), and the story title named the category ("Iranian Politicians and Diplomats") rather than the event (the title prompt now includes each page's first lead sentence). |
+
+## Phase 10 - API (FastAPI)
+
+Env: cloud dev container (4 cores), 2027-01-02. Data: the Phase 9 database (480,892 real
+enwiki edits, 23 trends, 2 stories, 54 edit wars; vandalism model retrained on it with
+`python -m wikipulse.ml.train --start 2026-12-25T00:00:00Z --end 2026-12-29T14:00:00Z
+--no-mlflow` in 4 min 17 s, and about half the edits scored when measured). API started with
+`python -m wikipulse.api serve`; numbers from `python scripts/bench_api.py --key ... -n N -c C`.
+
+| Endpoint | 1 client (n=200): p50 / p95 ms | 8 clients (n=400): p50 / p95 ms, req/s |
+|---|---|---|
+| `/healthz` | 2.6 / 3.0 | 13.2 / 21.2, 574 |
+| `/v1/stats/live?minutes=60` | 4.5 / 5.5 | 30.7 / 43.2, 252 |
+| `/v1/trends?hours=168&limit=50` | 5.0 / 5.6 | 34.3 / 50.3, 223 |
+| `/v1/trends?...&sort=strength&limit=10` | 4.9 / 5.8 | 33.6 / 45.2, 233 |
+| `/v1/stories?status=all` | 4.5 / 5.9 | 29.4 / 41.6, 265 |
+| `/v1/edit-wars?status=all&limit=50` | 5.4 / 9.0 | 35.0 / 49.0, 224 |
+| `/v1/edits/high-risk?hours=168&limit=50` | 6.1 / 7.6 | 39.7 / 56.5, 196 |
+| `/v1/widget/trending` | 4.3 / 5.2 | 27.7 / 39.0, 278 |
+
+The 8-client run shared the 4 cores with the scoring job (`wikipulse-score`), so it is a
+conservative figure. Other endpoints, measured with `curl -w %{time_total}`:
+
+| Endpoint | Time |
+|---|---|
+| `/v1/pages/enwiki/2026_United_States_attack_on_Cuba` | 1.07 s on first view (fetches the page summary from Wikimedia), then 15-40 ms |
+| Page lookup by title for a missing page (404) | 0.22 s before adding the `(wiki, page_title)` index, 39 ms after |
+| `/v1/edit-wars/49` (42-revert war, timeline) | 0.45 s cold, 13 ms warm |
+| `/v1/pages/enwiki/Jarman_Impey/what-changed` | 22.7 s, nearly all waiting on Action API 429s from the shared cloud IP (47 edits, 28 editors); cached afterwards |
+
+Rate limiting and keys (integration tests, `pytest -m integration`): the 4th anonymous
+request with a limit of 3/min gets `429` with `Retry-After: 20`; a key raises the limit;
+bad and revoked keys get `401`; deleting an account removes its watchlist, preferences and
+keys.
 
 ## Tests
 
@@ -321,4 +370,7 @@ stories), and the same list is a CI test against the real model (`pytest -m ai`)
 | pytest unit (Phase 9) | 171 passed, 1 skipped | 2026-12-29 | `pytest` (cloud-dev) |
 | pytest integration (Phase 9) | 33 passed, 1 skipped | 2026-12-29 | `pytest -m integration` (cloud-dev) |
 | pytest ai, real embedding model (Phase 9) | 1 passed | 2026-12-29 | `pip install -e ".[ai]" && pytest -m ai` (cloud-dev) |
+| pytest unit (Phase 10) | 179 passed, 1 skipped | 2027-01-02 | `pytest` (cloud-dev) |
+| pytest integration (Phase 10) | 40 passed, 1 skipped | 2027-01-02 | `pytest -m integration` (cloud-dev) |
+| pytest ai (Phase 10) | 1 passed | 2027-01-02 | `pytest -m ai` (cloud-dev) |
 | Playwright | not measured | | |
