@@ -267,6 +267,29 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  web:
+    # Phase 11: the Next.js app (dashboard, trends, stories, sign-in, watchlist, settings).
+    build:
+      context: ./web
+    image: wikipulse-web:dev
+    container_name: wikipulse-web
+    profiles: ["pipeline"]
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      WIKIPULSE_API_URL: http://api:8000
+      WIKIPULSE_PUBLIC_API_URL: ${WIKIPULSE_PUBLIC_API_URL:-http://localhost:8000}
+      WIKIPULSE_API_SERVICE_TOKEN: ${WIKIPULSE_API_SERVICE_TOKEN:-}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wikipulse}:${POSTGRES_PASSWORD:-wikipulse}@postgres:5432/${POSTGRES_DB:-wikipulse}
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      AUTH_URL: ${WEB_URL:-http://localhost:3000}
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
   prometheus:
     image: prom/prometheus:${PROMETHEUS_VERSION:-v3.16.0}
     container_name: wikipulse-prometheus

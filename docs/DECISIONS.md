@@ -739,3 +739,61 @@ Newest at the bottom. Format: `D-<number> (<date>, Phase <n>)`.
   pair, 1-60 alerts/hour), push subscriptions and the notification log (Phase 12) hang off
   `users` with `ON DELETE CASCADE`, so **deleting an account removes everything**;
   `/v1/me/export` returns everything stored about the user (spec D1).
+
+## D-049 (2027-01-02, Phase 11) - Frontend stack and pinned versions
+
+- **Stack (spec Part F):** Next.js 16 (App Router, React 19 Server Components),
+  TypeScript, Tailwind CSS 4, Recharts, and shadcn/ui-style components (written into
+  `web/src/components/ui` with class-variance-authority + tailwind-merge, as shadcn
+  intends, not installed as a package). Tests: Vitest + Testing Library.
+- **Versions are pinned exactly** in `web/package.json` (with `package-lock.json`):
+  - **Auth.js v5 is still a beta** (`next-auth@5.0.0-beta.32`; the stable line is v4). We use
+    v5 because it is the version built for the App Router and the one `@auth/pg-adapter`
+    targets; both resolve to the same `@auth/core` 0.41.3. Pinning keeps a beta from
+    changing under us.
+  - **TypeScript 6.0.x, ESLint 9.39:** `eslint-config-next` 16 supports TypeScript < 6.1
+    and its bundled plugins only ESLint <= 9 (ESLint 10 gave peer conflicts), even though
+    npm marks ESLint 9 as out of support.
+- **Rendering:** every page is rendered per request (`dynamic = "force-dynamic"`), since
+  all of it is live data and the build must not need a running API. Server-side `fetch`
+  caches public API responses for 10-60 s; user data is never cached.
+- **Live updates:** pages with live data re-render their server data every 30 s while the
+  tab is visible (`router.refresh()`), with a pause button. This is simpler than a
+  websocket and matches how often the API's data changes. Charts don't animate, so a
+  refresh doesn't replay an animation.
+- `output: "standalone"` gives a small Node server for the Docker image; Next's anonymous
+  telemetry is switched off (`NEXT_TELEMETRY_DISABLED=1`).
+
+## D-050 (2027-01-02, Phase 11) - Sign-in: Auth.js credentials + optional Google, JWT sessions
+
+- **Email + password:** sign-up is a server action that validates (zod; passwords of at
+  least 10 characters), hashes with **bcrypt (cost 12)** and inserts into `users`
+  (unique, case-insensitive email). Sign-in uses Auth.js's Credentials provider against
+  that hash. Failed sign-ins are throttled per email (10 per 15 minutes, in memory).
+- **Google** is enabled only when `AUTH_GOOGLE_ID`/`AUTH_GOOGLE_SECRET` are set (a free
+  OAuth client); `@auth/pg-adapter` stores those users and accounts in the same tables.
+- **Sessions are signed JWT cookies** (`AUTH_SECRET`): the Credentials provider requires
+  them, and they need no session table lookups. The user id in the token is what the web
+  server sends to the API as `X-User-Id`, with the service token (D-048). The browser
+  never sees the service token; all API calls happen on the server, including the
+  What Changed loader, which goes through the app's own `/api/what-changed` route.
+- **Deferred to Phase 12 (needs an email provider):** email verification and password
+  reset (spec D1). Until then, an email address is not proven to belong to the user, so
+  Phase 12 must verify it before sending alerts to it.
+
+## D-051 (2027-01-02, Phase 11) - Embeddable widget: sandboxed iframe, framing allowed only there
+
+- The widget is an iframe of `/embed/trending`, added by a one-line script
+  (`/widget.js`) that other sites paste with a `<div data-wikipulse-trending>`. The
+  script only inserts the iframe (it reads nothing from the host page), and the iframe is
+  `sandbox`ed (no scripts from us run on the host, links open in a new tab).
+- Framing policy: `Content-Security-Policy: frame-ancestors *` on `/embed/*` only; every
+  other page sends `frame-ancestors 'none'` (no clickjacking of the signed-in pages).
+- **Bugs found by the end-to-end run on real data (and fixed):** React 19 resets a form
+  after its action, so a failed sign-up wiped what was typed (actions now return the
+  typed values, never passwords, to refill the form); Node's time-zone list still says
+  "Asia/Calcutta", so a user saved as "Asia/Kolkata" would have been silently reset to
+  UTC on the next save (the list now uses current names and always includes the saved
+  one); disabled quiet-hours inputs weren't submitted when ticked before the page
+  finished loading (inputs are always enabled now; the checkbox decides); API validation
+  errors were shown as raw JSON (now one readable sentence).

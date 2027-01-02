@@ -345,6 +345,20 @@ request with a limit of 3/min gets `429` with `Retry-After: 20`; a key raises th
 bad and revoked keys get `401`; deleting an account removes its watchlist, preferences and
 keys.
 
+## Phase 11 - Web app (Next.js)
+
+Env: cloud dev container, 2027-01-02, against the Phase 10 database (480,892 real enwiki
+edits) and API.
+
+| Metric | Value | Command |
+|---|---|---|
+| Production build | 11.9 s wall (19 routes, all rendered per request) | `cd web && time npx next build` |
+| Docker image | 420 MB (`node:22-slim`, standalone server) | `docker images wikipulse-web:dev` |
+| Page render, warm (dashboard with 5 parallel API calls, trend, edit war, page view) | 10-50 ms | `curl -w %{time_total} localhost:3000/...` |
+| Page render, first request after a database restart | edit war 6.7 s, page view 4.5 s (cold Postgres cache and the war timeline query); 15-25 ms after | same |
+| End-to-end run on real data, local server and again in Docker (`web` + `api` containers) | all steps pass, 0 browser console errors (so no hydration mismatches): 8 public pages render; sign-up validation shows 4 messages and keeps typed values; sign-up -> watchlist (2 items) -> preferences saved (Asia/Kolkata, persisted) -> API key created and accepted by the API (limit 600) -> data export matches -> account deleted, signed out, and the deleted account can't sign in | Playwright script (kept for Phase 13's Playwright suite) |
+| Bugs found by that run | 4, all fixed (D-051): form values lost on error, time zone silently reset, quiet hours not submitted, raw JSON errors | |
+
 ## Tests
 
 | Suite | Count | Date | Command |
@@ -373,4 +387,5 @@ keys.
 | pytest unit (Phase 10) | 179 passed, 1 skipped | 2027-01-02 | `pytest` (cloud-dev) |
 | pytest integration (Phase 10) | 40 passed, 1 skipped | 2027-01-02 | `pytest -m integration` (cloud-dev) |
 | pytest ai (Phase 10) | 1 passed | 2027-01-02 | `pytest -m ai` (cloud-dev) |
+| Vitest, web app (Phase 11) | 16 passed | 2027-01-02 | `cd web && npm test` (cloud-dev) |
 | Playwright | not measured | | |
